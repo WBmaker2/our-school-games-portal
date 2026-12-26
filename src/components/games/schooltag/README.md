@@ -20,7 +20,7 @@
 ---
 
 ## 2. 파일 구성
-- `SchoolTagGame.jsx`: 메인 게임 래퍼, 캔버스 렌더링 루프, HUD, 모바일 컨트롤러, 게임오버 및 명예의 전당 점수 등록
+- `SchoolTagGame.jsx`: 메인 게임 래퍼, 캔버스 렌더링 루프, HUD, 모바일 컨트롤러 및 게임오버
 - `SchoolTagHowToPlayModal.jsx`: 조작법 및 생존 수칙 안내 모달
 - `schoolTagConstants.js`: 타일 크기, 시야각/거리, 스태미너, 점수 산출 상수, P2P 설정
 - `schoolTagAudio.js`: Web Audio API 신디사이저 엔진
@@ -33,6 +33,3 @@
 
 ## 3. 포털 전역 규칙 준수 사항
 - **독립 폴더 관리 원칙**: 모든 모듈이 `src/components/games/schooltag/` 내에 완전히 독립적으로 구성됨.
-- **명예의 전당 입력창 placeholder**: `'예: 홍길동'`으로 통일 적용.
-- **100점 이하 점수 등록 차단 원칙**: `finalScore <= 100`인 경우 점수 등록 폼 미노출.
-- **점수 등록 후 리더보드 자동 동기화**: 점수 등록 완료 시 `onScoreSubmitted()`를 통해 리더보드 모달의 `schooltag` 탭 자동 활성화.

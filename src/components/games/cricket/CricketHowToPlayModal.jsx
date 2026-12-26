@@ -118,7 +118,7 @@ export default function CricketHowToPlayModal({ isOpen, onClose }) {
           <div className="cricket-guide-section">
             <h3 className="cricket-guide-heading">
               <Flame style={{ width: '18px', height: '18px', color: '#F43F5E' }} />
-              <span>4. 고득점 꿀팁 & 명예의 전당 등록</span>
+              <span>4. 고득점 꿀팁</span>
             </h3>
             <div className="cricket-tips-box">
               <div className="tip-item">
@@ -132,10 +132,6 @@ export default function CricketHowToPlayModal({ isOpen, onClose }) {
               <div className="tip-item">
                 <CheckCircle2 style={{ width: '16px', height: '16px', color: '#10B981', flexShrink: 0 }} />
                 <span><strong>스피드 레벨업 (⚡ SPEED Lv.1~6):</strong> 점수가 오를수록 달팽이의 투구가 점점 더 빨라집니다.</span>
-              </div>
-              <div className="tip-item">
-                <CheckCircle2 style={{ width: '16px', height: '16px', color: '#10B981', flexShrink: 0 }} />
-                <span><strong>명예의 전당 등록:</strong> 최종 점수가 <strong>100점을 초과</strong>하면 우리학교 실시간 랭킹에 이름을 남길 수 있습니다!</span>
               </div>
             </div>
           </div>

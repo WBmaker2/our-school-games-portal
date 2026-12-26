@@ -182,40 +182,6 @@
   color: #fff;
 }
 
-/* 6. Score Submission Form */
-.jerry-submit-form {
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(255, 184, 0, 0.4);
-  border-radius: 12px;
-  padding: 14px 18px;
-  margin-top: 14px;
-  width: 100%;
-  max-width: 380px;
-}
-
-.jerry-submit-input-group {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.jerry-submit-input {
-  flex: 1;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 184, 0, 0.3);
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: #fff;
-  font-size: 13px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.jerry-submit-input:focus {
-  border-color: #ffb800;
-  box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.2);
-}
-
 /* 7. Level Editor Toolbar */
 .jerry-editor-bar {
   display: flex;
@@ -545,11 +511,6 @@
 .jerry-guide-section.editor-theme {
   background: linear-gradient(135deg, rgba(0, 173, 181, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%);
   border-color: rgba(0, 173, 181, 0.35);
-}
-
-.jerry-guide-section.honor-theme {
-  background: linear-gradient(135deg, rgba(255, 184, 0, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%);
-  border-color: rgba(255, 184, 0, 0.35);
 }
 
 .jerry-guide-heading {

@@ -112,10 +112,10 @@ export default function PizzaHowToPlayModal({ isOpen, onClose }) {
             </div>
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 900, color: '#D8B4FE', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Sparkles className="w-4 h-4 text-purple-400" /> 콤보 & 명예의 전당 등록
+                <Sparkles className="w-4 h-4 text-purple-400" /> 콤보 보너스
               </h3>
               <p style={{ fontSize: '13px', color: '#E2E8F0', lineHeight: 1.6, margin: 0, fontWeight: 500 }}>
-                연속으로 완벽하게 주문을 완수하면 콤보 보너스 점수가 쌓입니다! 최종 획득 점수가 <strong style={{ color: '#FCD34D', fontWeight: 800 }}>100점을 초과</strong>하면 우리학교 명예의 전당에 랭킹을 등록할 수 있습니다.
+                연속으로 완벽하게 주문을 완수하면 콤보 보너스 점수가 쌓입니다!
               </p>
             </div>
           </div>

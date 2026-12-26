@@ -23,27 +23,23 @@ import {
 } from './cricketLogic';
 import { cricketAudio } from './cricketAudio';
 import CricketHowToPlayModal from './CricketHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Trophy,
   Flame,
   Zap,
   Sparkles,
-  Award,
-  Send,
-  CheckCircle2
+  Award
 } from 'lucide-react';
 import './cricket.css';
 
 // Base Asset Path Helper
 const getAsset = (file) => `${import.meta.env.BASE_URL}assets/cricket/${file}`;
 
-export default function CricketGame({ onScoreSubmitted }) {
+export default function CricketGame() {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const particleSystemRef = useRef(new ParticleSystem());
@@ -94,9 +90,6 @@ export default function CricketGame({ onScoreSubmitted }) {
   // Modals & Controls State
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
   // Load High Score from LocalStorage
   useEffect(() => {
@@ -187,8 +180,6 @@ export default function CricketGame({ onScoreSubmitted }) {
     setIsGameOver(false);
     setFinalScore(0);
     setActiveHitAnnouncement(null);
-    setPlayerName('');
-    setSubmittedSuccess(false);
     wicketEntityRef.current.reset();
     particleSystemRef.current.clear();
 
@@ -303,32 +294,6 @@ export default function CricketGame({ onScoreSubmitted }) {
       cricketAudio.playWhoosh();
     }
   }, [restartGame]);
-
-  // =========================================================================
-  // Leaderboard Score Submission Handler
-  // =========================================================================
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || finalScore <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      const res = await submitScoreToDB('cricket', playerName.trim(), finalScore);
-      if (res === true || res?.success || res) {
-        setSubmittedSuccess(true);
-        if (onScoreSubmitted) {
-          onScoreSubmitted();
-        }
-      } else {
-        alert('점수 등록에 실패했습니다. 다시 시도해주세요.');
-      }
-    } catch (err) {
-      console.error('Score submit error:', err);
-      alert('오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   // =========================================================================
   // Keyboard Listeners
@@ -852,63 +817,6 @@ export default function CricketGame({ onScoreSubmitted }) {
                   </span>
                 </div>
               </div>
-
-              {/* Tip box for scores <= 100 */}
-              {finalScore <= 100 && (
-                <div className="cricket-gameover-tip">
-                  💡 <strong>100점을 초과 달성</strong>하면 우리학교 실시간 명예의 전당 랭킹에 이름을 남길 수 있습니다!
-                </div>
-              )}
-
-              {/* Hall of Fame Score Submission (Strict 100+ points rule compliance) */}
-              {finalScore > 100 && (
-                <div className="cricket-submit-box">
-                  <div className="cricket-submit-title">
-                    <Trophy style={{ width: '16px', height: '16px' }} />
-                    <span>우리학교 명예의 전당 점수 등록</span>
-                  </div>
-                  {submittedSuccess ? (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                        color: '#10B981',
-                        fontSize: '13px',
-                        fontWeight: '700'
-                      }}
-                    >
-                      <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                      <span>등록 완료! 명예의 전당을 확인하세요.</span>
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={handleScoreSubmit}
-                      className="cricket-submit-form"
-                    >
-                      <input
-                        type="text"
-                        className="cricket-input"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={10}
-                        required
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        className="cricket-submit-btn"
-                        disabled={isSubmitting || !playerName.trim()}
-                      >
-                        <Send style={{ width: '14px', height: '14px' }} />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </form>
-                  )}
-                </div>
-              )}
 
               {/* Restart Button */}
               <button className="cricket-restart-btn" onClick={restartGame}>

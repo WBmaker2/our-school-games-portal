@@ -15,14 +15,12 @@ import {
   SCORE_TIME_BONUS_PER_SEC,
   SCORE_ALL_CLEAR_BONUS
 } from './pizzaConstants';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Trophy,
   Star,
   Scissors,
   CheckCircle2,
@@ -36,7 +34,7 @@ import {
 } from 'lucide-react';
 import './pizza.css';
 
-export default function PizzaGame({ onScoreSubmitted }) {
+export default function PizzaGame() {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const animFrameIdRef = useRef(null);
@@ -65,12 +63,6 @@ export default function PizzaGame({ onScoreSubmitted }) {
   // Audio & How to play modal
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Hall of Fame Leaderboard Submission States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Real-time animation loop (Capped at 30FPS for 50% GPU Reduction)
   const lastRenderTimeRef = useRef(0);
@@ -321,35 +313,6 @@ export default function PizzaGame({ onScoreSubmitted }) {
     haptics.light();
     pizzaAudio.playClick();
     loadStage(stageIndex);
-  };
-
-  // Hall of Fame Leaderboard Submission
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting) return;
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const res = await submitScoreToDB('pizza', playerName.trim(), score);
-      if (res) {
-        setIsSubmitted(true);
-        haptics.success();
-        pizzaAudio.playSuccess();
-        setTimeout(() => {
-          if (onScoreSubmitted) {
-            onScoreSubmitted();
-          }
-        }, 700);
-      } else {
-        setSubmitError('등록 중 오류가 발생했습니다. 다시 시도해주세요.');
-      }
-    } catch (err) {
-      setSubmitError('네트워크 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   // Sound Toggle
@@ -611,52 +574,6 @@ export default function PizzaGame({ onScoreSubmitted }) {
                 </div>
               )}
             </div>
-
-            {/* Hall of Fame Submission Form (Strictly > 100 points rule) */}
-            {score > 100 ? (
-              <div className="pizza-hall-card">
-                <div className="pizza-hall-header">
-                  <Trophy className="w-5 h-5 text-amber-400" />
-                  <span>명예의 전당 점수 등록</span>
-                </div>
-
-                {isSubmitted ? (
-                  <div className="pizza-hall-success">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                    <span>명예의 전당에 랭킹이 성공적으로 등록되었습니다!</span>
-                  </div>
-                ) : (
-                  <form onSubmit={handleScoreSubmit} className="pizza-input-group">
-                    <div>
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        required
-                        className="pizza-hall-input"
-                      />
-                    </div>
-                    {submitError && (
-                      <p className="text-xs text-rose-400 font-bold">{submitError}</p>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || !playerName.trim()}
-                      className="pizza-btn-submit-hall"
-                    >
-                      <Trophy className="w-4 h-4 text-slate-950" />
-                      <span>{isSubmitting ? '등록 중...' : '명예의 전당에 기록하기'}</span>
-                    </button>
-                  </form>
-                )}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400 mb-5 font-semibold">
-                (100점 초과 달성 시 명예의 전당에 등록할 수 있습니다)
-              </p>
-            )}
 
             {/* Restart Button */}
             <button onClick={handleStartGame} className="pizza-btn-restart">

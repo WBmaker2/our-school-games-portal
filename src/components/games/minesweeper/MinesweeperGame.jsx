@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Play,
   RotateCcw,
   Volume2,
   VolumeX,
-  Trophy,
   Sparkles,
   HelpCircle,
   Lightbulb,
@@ -21,8 +19,6 @@ import {
   Zap
 } from 'lucide-react';
 import { soundFx } from '../../../utils/audio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
-import { getHighScore } from '../../../utils/leaderboard';
 import {
   DIFFICULTIES,
   TILE_STATUS,
@@ -43,7 +39,7 @@ import {
 import MinesweeperHowToPlayModal from './MinesweeperHowToPlayModal';
 import './minesweeper.css';
 
-export default function MinesweeperGame({ onScoreSubmitted }) {
+export default function MinesweeperGame() {
   const [difficultyKey, setDifficultyKey] = useState('easy');
   const activeDifficulty = DIFFICULTIES[difficultyKey];
 
@@ -59,7 +55,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
   const [flagsCount, setFlagsCount] = useState(0);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(() => getHighScore('minesweeper') || 0);
 
   // Kid-Friendly Features: Safety Shield & Mobile Mode Switcher
   const [shieldAvailable, setShieldAvailable] = useState(true);
@@ -67,10 +62,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
   const [coachMsg, setCoachMsg] = useState('🌱 첫 번째 잔디밭은 100% 안전해요! 마음에 드는 곳을 클릭해보세요.');
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-
-  // Victory Submission Form
-  const [studentName, setStudentName] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
   // Touch Long-press Handler
   const longPressTimerRef = useRef(null);
@@ -98,8 +89,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
     setTimeElapsed(0);
     setScore(0);
     setShieldAvailable(true);
-    setSubmitted(false);
-    setStudentName('');
     setCoachMsg('🌱 첫 번째 잔디밭은 100% 안전해요! 마음에 드는 곳을 콕 눌러보세요.');
   }, [difficultyKey]);
 
@@ -284,18 +273,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
       setCoachMsg(`${hint.title} : ${hint.message}`);
     } else {
       setCoachMsg('🧐 현재 확실한 힌트를 찾을 수 없어요. 다른 열린 숫자들을 찬찬히 관찰해보세요!');
-    }
-  };
-
-  // 6. Hall of Fame High Score Submission (Rule: score > 100)
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!studentName.trim() || submitted || score <= 100) return;
-
-    await submitScoreToDB('minesweeper', studentName.trim(), score);
-    setSubmitted(true);
-    if (onScoreSubmitted) {
-      onScoreSubmitted();
     }
   };
 
@@ -546,37 +523,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
                 </div>
               </div>
 
-              {/* Hall of Fame Score Submission (Rule: score > 100) */}
-              {score > 100 ? (
-                !submitted ? (
-                  <form onSubmit={handleScoreSubmit} className="ms-score-form">
-                    <label style={{ fontSize: '11px', fontWeight: 900, color: '#34D399', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" /> 우리학교 명예의 전당 점수 등록
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="예: 홍길동"
-                      value={studentName}
-                      onChange={(e) => setStudentName(e.target.value)}
-                      className="ms-score-input"
-                      maxLength={16}
-                      required
-                    />
-                    <button type="submit" className="btn-ms-submit">
-                      <Trophy className="w-4 h-4" /> 랭킹 등록하기
-                    </button>
-                  </form>
-                ) : (
-                  <div style={{ backgroundColor: 'rgba(6, 78, 59, 0.8)', border: '1px solid #10B981', color: '#6EE7B7', padding: '10px 16px', borderRadius: '10px', fontSize: '12px', fontWeight: 800 }}>
-                    ✅ 우리학교 명예의 전당에 랭킹이 성공적으로 등록되었습니다!
-                  </div>
-                )
-              ) : (
-                <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.7)', border: '1px solid #334155', padding: '8px 12px', borderRadius: '10px', fontSize: '11px', color: '#94A3B8' }}>
-                  💡 100점을 초과 달성하면 명예의 전당에 점수를 등록할 수 있어요!
-                </div>
-              )}
-
               <button onClick={() => startNewGame()} className="btn-ms-retry">
                 <RotateCcw className="w-4 h-4" /> 다시 도전하기
               </button>
@@ -614,33 +560,6 @@ export default function MinesweeperGame({ onScoreSubmitted }) {
                   </span>
                 </div>
               </div>
-
-              {/* 100-Point Rule for Game Over */}
-              {score > 100 ? (
-                !submitted ? (
-                  <form onSubmit={handleScoreSubmit} className="ms-score-form">
-                    <label style={{ fontSize: '11px', fontWeight: 900, color: '#34D399', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" /> 우리학교 명예의 전당 점수 등록
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="예: 홍길동"
-                      value={studentName}
-                      onChange={(e) => setStudentName(e.target.value)}
-                      className="ms-score-input"
-                      maxLength={16}
-                      required
-                    />
-                    <button type="submit" className="btn-ms-submit">
-                      <Trophy className="w-4 h-4" /> 랭킹 등록하기
-                    </button>
-                  </form>
-                ) : (
-                  <div style={{ backgroundColor: 'rgba(6, 78, 59, 0.8)', border: '1px solid #10B981', color: '#6EE7B7', padding: '10px 16px', borderRadius: '10px', fontSize: '12px', fontWeight: 800 }}>
-                    ✅ 우리학교 명예의 전당에 랭킹이 성공적으로 등록되었습니다!
-                  </div>
-                )
-              ) : null}
 
               <button onClick={() => startNewGame()} className="btn-ms-retry">
                 <RotateCcw className="w-4 h-4" /> 다시 도전하기

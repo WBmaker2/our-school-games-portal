@@ -12,10 +12,8 @@ import {
 import { PetanqueEngine } from './PetanqueEngine';
 import { petanqueAudio } from './petanqueAudio';
 import PetanqueHowToPlayModal from './PetanqueHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
-  Trophy,
   Volume2,
   VolumeX,
   RotateCcw,
@@ -23,7 +21,6 @@ import {
   HelpCircle,
   Award,
   Sparkles,
-  Send,
   Target,
   Zap,
   ChevronRight,
@@ -33,7 +30,7 @@ import {
 } from 'lucide-react';
 import './petanque.css';
 
-export default function PetanqueGame({ onScoreSubmitted }) {
+export default function PetanqueGame() {
   // Game Flow States
   const [gameState, setGameState] = useState(GAME_STATES.INTRO);
   const [currentRound, setCurrentRound] = useState(1);
@@ -63,11 +60,6 @@ export default function PetanqueGame({ onScoreSubmitted }) {
 
   // Round Results Cache
   const [roundResultInfo, setRoundResultInfo] = useState(null);
-
-  // Leaderboard Registration States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Canvas & Engine References
   const canvasRef = useRef(null);
@@ -159,9 +151,6 @@ export default function PetanqueGame({ onScoreSubmitted }) {
       playerBonusScore: 0,
       totalFinalScore: 0
     });
-    setPlayerName('');
-    setIsSubmitted(false);
-    setIsSubmitting(false);
 
     startRound(1);
   };
@@ -344,7 +333,7 @@ export default function PetanqueGame({ onScoreSubmitted }) {
         }
       });
 
-      // Bonus points calculation for leaderboard score
+      // Bonus points calculation for final score
       let roundBonus = 0;
       if (winningTeam === TEAMS.PLAYER.id) {
         // Bullseye bonus: Closest ball within 25cm
@@ -488,30 +477,6 @@ export default function PetanqueGame({ onScoreSubmitted }) {
       window.removeEventListener('keyup', handleKeyUp);
     };
   }, [gameState, currentTurnTeam, isChargingPower]);
-
-  // Handle Leaderboard Score Submission
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    try { haptics.medium(); } catch (e) {}
-
-    const cleanName = playerName.trim();
-    const finalScore = scores.totalFinalScore;
-
-    try {
-      await submitScoreToDB('petanque', cleanName, finalScore);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Score submit error:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   // Sound Toggle
   const toggleMute = () => {
@@ -732,48 +697,6 @@ export default function PetanqueGame({ onScoreSubmitted }) {
                   {scores.totalFinalScore} <span className="text-sm font-bold text-amber-400">점</span>
                 </div>
               </div>
-
-              {/* Hall of Fame Submission Form (Strict rule: Only when score > 100) */}
-              {scores.totalFinalScore > 100 ? (
-                <div className="petanque-hall-box">
-                  <div className="petanque-hall-title">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>명예의 전당 랭킹 등록</span>
-                  </div>
-
-                  {isSubmitted ? (
-                    <div className="petanque-hall-success-pill">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
-                      <span>성공적으로 랭킹에 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="petanque-hall-form-row">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        required
-                        disabled={isSubmitting}
-                        className="petanque-hall-input"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="petanque-hall-btn-submit"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 font-medium mb-3">
-                  100점 초과 달성 시 명예의 전당 랭킹에 기록할 수 있습니다.
-                </p>
-              )}
 
               {/* Retry Button */}
               <button

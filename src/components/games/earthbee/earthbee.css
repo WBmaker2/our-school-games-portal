@@ -215,47 +215,6 @@
   border-radius: 14px;
 }
 
-.earthbee-input-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.earthbee-name-input {
-  flex: 1;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  border-radius: 12px;
-  padding: 8px 12px;
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 700;
-  outline: none;
-}
-
-.earthbee-name-input:focus {
-  border-color: #FDE047;
-  box-shadow: 0 0 10px rgba(253, 224, 71, 0.4);
-}
-
-.earthbee-btn-submit {
-  background: linear-gradient(135deg, #EAB308, #CA8A04);
-  color: #0F172A;
-  font-weight: 900;
-  font-size: 13px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.earthbee-btn-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
-}
-
 .earthbee-btn-again {
   width: 100%;
   background: linear-gradient(135deg, #10B981, #059669);

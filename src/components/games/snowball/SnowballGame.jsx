@@ -12,16 +12,15 @@ import {
   DIFFICULTY_PRESETS
 } from './snowballConstants';
 import SnowballHowToPlayModal from './SnowballHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
-  Trophy, RotateCcw, Volume2, VolumeX, HelpCircle,
+  RotateCcw, Volume2, VolumeX, HelpCircle,
   Sparkles, Play, Users, Globe, Copy, Check, LogOut,
-  Send, User, Award, ShieldAlert, Zap, Compass, Dices
+  User, Award, ShieldAlert, Zap, Compass, Dices
 } from 'lucide-react';
 import './snowball.css';
 
-export default function SnowballGame({ onScoreSubmitted }) {
+export default function SnowballGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqAnimRef = useRef(null);
@@ -61,9 +60,6 @@ export default function SnowballGame({ onScoreSubmitted }) {
 
   // Game Over & Hall of Fame Form State
   const [gameResult, setGameResult] = useState(null);
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Touch Virtual Joystick State
   const joystickRef = useRef(null);
@@ -74,9 +70,6 @@ export default function SnowballGame({ onScoreSubmitted }) {
   const handleGameOver = useCallback((stats) => {
     setGameResult(stats);
     setGameState('GAME_OVER');
-    setPlayerName(p2pName || '');
-    setIsSubmitted(false);
-    setIsSubmitting(false);
     haptics.success();
   }, [p2pName]);
 
@@ -347,33 +340,6 @@ export default function SnowballGame({ onScoreSubmitted }) {
   const handleToggleMute = () => {
     const nextMuted = snowballAudio.toggleMute();
     setIsMuted(nextMuted);
-  };
-
-  // Submit Score to Hall of Fame (P2P Mode ONLY, score > 100, placeholder: '예: 홍길동')
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    // STRICT RULE: Only P2P matches are eligible for Hall of Fame
-    if (playMode !== 'P2P') return;
-    if (!gameResult || gameResult.totalScore <= 100) return;
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('snowball', playerName.trim(), gameResult.totalScore);
-      setIsSubmitted(true);
-      haptics.success();
-
-      // Trigger Portal Leaderboard Modal with auto-tab sync
-      if (onScoreSubmitted) {
-        setTimeout(() => {
-          onScoreSubmitted('snowball');
-        }, 400);
-      }
-    } catch (err) {
-      console.error('Score submission error:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   // Return to Lobby
@@ -788,53 +754,6 @@ export default function SnowballGame({ onScoreSubmitted }) {
                 })}
               </div>
             </div>
-
-            {/* 3. Hall of Fame Registration Section (P2P Mode ONLY) */}
-            {playMode === 'P2P' ? (
-              gameResult.totalScore > 100 ? (
-                <div className="snowball-halloffame-box p2p-active">
-                  <div className="snowball-halloffame-title">
-                    <Trophy size={14} color="#FBBF24" />
-                    <span>우리학교 명예의 전당 점수 등록 (실시간 P2P 멀티플레이 기록)</span>
-                  </div>
-                  {isSubmitted ? (
-                    <div style={{ color: '#34D399', fontSize: '13px', fontWeight: 800, padding: '6px' }}>
-                      ✅ 명예의 전당에 점수({gameResult.totalScore}점)가 등록되었습니다!
-                    </div>
-                  ) : (
-                    <form onSubmit={handleSubmitScore} className="snowball-submit-form">
-                      <input
-                        type="text"
-                        className="snowball-submit-input"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={10}
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        className="snowball-submit-btn"
-                        disabled={isSubmitting || !playerName.trim()}
-                      >
-                        <Send size={14} /> {isSubmitting ? '등록 중' : '내 점수 등록'}
-                      </button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <div className="snowball-score-notice">
-                  * 100점을 초과 달성해야 우리학교 명예의 전당에 점수를 등록할 수 있습니다. (현재 {gameResult.totalScore}점)
-                </div>
-              )
-            ) : (
-              <div className="snowball-solo-p2p-notice">
-                <Globe size={16} color="#38BDF8" style={{ flexShrink: 0 }} />
-                <span>
-                  우리학교 명예의 전당 점수 등록은 <strong>'실시간 P2P 멀티플레이'</strong> 대결에서만 가능합니다! 친구와 4자리 코드로 함께 대결해보세요 🌐
-                </span>
-              </div>
-            )}
 
             <div className="snowball-gameover-actions">
               <button className="snowball-btn-secondary" onClick={handleBackToLobby}>

@@ -2,13 +2,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PangolinGameLogic } from './pangolinLogic';
 import { pangolinAudio } from './pangolinAudio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, STAGES } from './pangolinConstants';
 import PangolinHowToPlayModal from './PangolinHowToPlayModal';
-import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Trophy, Award, ArrowRight, Zap, Compass, ArrowUp, ArrowLeft, ChevronRight } from 'lucide-react';
+import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Trophy, Award, ArrowRight, Zap, Compass, ChevronRight } from 'lucide-react';
 import './pangolin.css';
 
-export default function PangolinGame({ onScoreSubmitted }) {
+export default function PangolinGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqIdRef = useRef(null);
@@ -36,12 +35,6 @@ export default function PangolinGame({ onScoreSubmitted }) {
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
 
-  // Score Submission State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-
   // Initialize Game Logic instance
   useEffect(() => {
     logicRef.current = new PangolinGameLogic();
@@ -60,9 +53,6 @@ export default function PangolinGame({ onScoreSubmitted }) {
     } else {
       logicRef.current = new PangolinGameLogic();
     }
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     setGameState('PLAYING');
     pangolinAudio.startBGM(1);
   };
@@ -72,35 +62,6 @@ export default function PangolinGame({ onScoreSubmitted }) {
       logicRef.current.nextStage();
       setGameState('PLAYING');
       pangolinAudio.startBGM(logicRef.current.stageIndex + 1);
-    }
-  };
-
-  // Strict Our School Portal Rule: Score > 100 & Placeholder '예: 홍길동'
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const finalScore = hudData.score;
-      const success = await submitScoreToDB('pangolin', playerName.trim(), finalScore);
-
-      if (success) {
-        setIsSubmitted(true);
-        if (onScoreSubmitted) {
-          setTimeout(() => {
-            onScoreSubmitted();
-          }, 600);
-        }
-      } else {
-        setSubmitError('점수 등록에 실패했습니다. 다시 시도해주세요.');
-      }
-    } catch (err) {
-      setSubmitError('네트워크 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -417,45 +378,6 @@ export default function PangolinGame({ onScoreSubmitted }) {
                 </div>
               </div>
 
-              {/* Strict Rule: Score > 100 Form */}
-              {hudData.score > 100 && (
-                <div className="mt-3 text-left">
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="space-y-2">
-                      <label className="block text-xs font-bold text-amber-300">
-                        🏆 우리학교 명예의 전당 랭킹 등록
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          className="pangolin-input-name"
-                          disabled={isSubmitting}
-                          autoFocus
-                        />
-                        <button
-                          type="submit"
-                          disabled={isSubmitting || !playerName.trim()}
-                          className="pangolin-btn-submit shrink-0"
-                        >
-                          {isSubmitting ? '등록 중...' : '점수 등록'}
-                        </button>
-                      </div>
-                      {submitError && (
-                        <p className="text-[11px] text-rose-400 font-bold">{submitError}</p>
-                      )}
-                    </form>
-                  ) : (
-                    <div className="p-2.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-center text-xs font-bold text-emerald-300">
-                      ✨ 명예의 전당에 랭킹이 성공적으로 등록되었습니다!
-                    </div>
-                  )}
-                </div>
-              )}
-
               <div className="mt-4 flex gap-2">
                 <button onClick={startGame} className="pangolin-btn-start flex-1 py-2.5">
                   <RotateCcw className="w-4 h-4" />
@@ -484,45 +406,6 @@ export default function PangolinGame({ onScoreSubmitted }) {
                   {hudData.score.toLocaleString()} <span className="text-xs font-bold text-slate-300">점</span>
                 </div>
               </div>
-
-              {/* Strict Rule: Score > 100 Form */}
-              {hudData.score > 100 && (
-                <div className="mt-3 text-left">
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="space-y-2">
-                      <label className="block text-xs font-bold text-amber-300">
-                        🏆 우리학교 명예의 전당 랭킹 등록
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          className="pangolin-input-name"
-                          disabled={isSubmitting}
-                          autoFocus
-                        />
-                        <button
-                          type="submit"
-                          disabled={isSubmitting || !playerName.trim()}
-                          className="pangolin-btn-submit shrink-0"
-                        >
-                          {isSubmitting ? '등록 중...' : '점수 등록'}
-                        </button>
-                      </div>
-                      {submitError && (
-                        <p className="text-[11px] text-rose-400 font-bold">{submitError}</p>
-                      )}
-                    </form>
-                  ) : (
-                    <div className="p-2.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-center text-xs font-bold text-emerald-300">
-                      ✨ 명예의 전당에 랭킹이 성공적으로 등록되었습니다!
-                    </div>
-                  )}
-                </div>
-              )}
 
               <div className="mt-4">
                 <button onClick={startGame} className="pangolin-btn-start w-full py-2.5">

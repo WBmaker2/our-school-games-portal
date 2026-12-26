@@ -12,7 +12,6 @@ import {
   FLAVOR_LIST,
   PREP_TRAY_MAX_PURIS
 } from './panipuriConstants';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import {
   Volume2,
   VolumeX,
@@ -22,15 +21,13 @@ import {
   Sparkles,
   Flame,
   Clock,
-  Crown,
   Play,
-  CheckCircle2,
   Trash2,
   Send
 } from 'lucide-react';
 import './panipuri.css';
 
-export default function PaniPuriGame({ onScoreSubmitted }) {
+export default function PaniPuriGame() {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const animFrameIdRef = useRef(null);
@@ -61,12 +58,6 @@ export default function PaniPuriGame({ onScoreSubmitted }) {
   // Audio & How to play modal
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Hall of Fame Leaderboard Submission States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Handle Game Over
   const handleGameOverCallback = (finalScore, finalServed) => {
@@ -133,8 +124,6 @@ export default function PaniPuriGame({ onScoreSubmitted }) {
 
   // Controls directly calling Engine methods
   const handleStartGame = () => {
-    setIsSubmitted(false);
-    setSubmitError('');
     if (engineRef.current) {
       engineRef.current.startGame();
     }
@@ -167,7 +156,7 @@ export default function PaniPuriGame({ onScoreSubmitted }) {
   // Keyboard shortcut listener: Enter for Serve, 1-4 for Flavors, C/Delete for Clear
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Ignore if typing inside text input or textarea (e.g. Leaderboard form)
+      // Ignore if typing inside text input or textarea
       if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
       // Only active during live gameplay and when modals are closed
@@ -244,35 +233,6 @@ export default function PaniPuriGame({ onScoreSubmitted }) {
     if (gameState.isFever && gameState.preparedPuris.length < totalReq) match = false;
     return match;
   }, [gameState.currentCustomer, gameState.preparedPuris, gameState.isFever]);
-
-  // Submit Score to Our School Leaderboard
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const res = await submitScoreToDB('panipuri', playerName.trim(), gameState.score);
-      if (res) {
-        setIsSubmitted(true);
-        panipuriAudio.playServeSuccess();
-        haptics.success();
-        setTimeout(() => {
-          if (onScoreSubmitted) {
-            onScoreSubmitted();
-          }
-        }, 700);
-      } else {
-        setSubmitError('100점 이하의 점수는 명예의 전당에 등록할 수 없습니다.');
-      }
-    } catch (err) {
-      setSubmitError('네트워크 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <div className="panipuri-container">
@@ -440,45 +400,6 @@ export default function PaniPuriGame({ onScoreSubmitted }) {
                   <p className="text-[11px] text-emerald-400 font-bold mt-1">🎉 최고 기록 경신!</p>
                 )}
               </div>
-
-              {/* Hall of Fame Score Submission (Strict rule: score > 100 only) */}
-              {gameState.score > 100 && (
-                <div className="panipuri-rank-card">
-                  <div className="panipuri-rank-title">
-                    <Crown className="w-4 h-4 text-amber-400" />
-                    <span>명예의 전당 점수 등록</span>
-                  </div>
-
-                  {!isSubmitted ? (
-                    <form onSubmit={handleScoreSubmit} className="space-y-3">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        className="panipuri-rank-input"
-                      />
-                      {submitError && (
-                        <p className="text-xs text-rose-400 font-bold">{submitError}</p>
-                      )}
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="panipuri-btn-rank-submit"
-                      >
-                        <Trophy className="w-4 h-4 text-amber-950 fill-amber-950" />
-                        <span>{isSubmitting ? '등록 중...' : '🏆 랭킹 등록하기'}</span>
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="panipuri-rank-success">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      <span>명예의 전당에 성공적으로 등록되었습니다!</span>
-                    </div>
-                  )}
-                </div>
-              )}
 
               {/* Action Buttons */}
               <div className="panipuri-action-row">

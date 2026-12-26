@@ -235,72 +235,6 @@
   color: #FFFFFF;
 }
 
-/* 4. Honor of School Leaderboard Submit Form in Overlay */
-.bb-submit-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 320px;
-  margin-bottom: 14px;
-}
-
-.bb-input-row {
-  display: flex;
-  width: 100%;
-  gap: 6px;
-}
-
-.bb-name-input {
-  flex: 1;
-  padding: 10px 14px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1.5px solid #F59E0B;
-  border-radius: 10px;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 700;
-  outline: none;
-  text-align: center;
-  transition: border-color 0.2s;
-}
-
-.bb-name-input:focus {
-  border-color: #FDE047;
-  box-shadow: 0 0 10px rgba(253, 224, 71, 0.4);
-}
-
-.bb-name-input::placeholder {
-  color: #64748B;
-  font-weight: 500;
-}
-
-.bb-submit-btn {
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #F59E0B, #D97706);
-  color: #000000;
-  font-size: 13px;
-  font-weight: 900;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  transition: transform 0.15s;
-}
-
-.bb-submit-btn:hover {
-  transform: translateY(-1px);
-}
-
-.bb-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* 5. Mobile Touch Controls Bar */
 .bb-mobile-controls {
   display: none;
@@ -476,12 +410,6 @@
   font-size: 12px;
   color: #CBD5E1;
   line-height: 1.5;
-}
-
-.bb-highlight-box {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #FEF3C7;
 }
 
 .bb-controls-grid {

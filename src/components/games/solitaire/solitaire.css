@@ -568,35 +568,6 @@
   margin: 14px 0;
 }
 
-/* Score submission form */
-.solitaire-score-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 320px;
-  margin-top: 10px;
-}
-
-.solitaire-score-input {
-  width: 100%;
-  background: rgba(15, 23, 42, 0.95);
-  border: 2px solid #34D399;
-  border-radius: 12px;
-  padding: 10px 14px;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.solitaire-score-input:focus {
-  border-color: #FBBF24;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
-}
-
 /* 7. How to Play Modal (초등학생 가이드 모달) */
 .solitaire-help-overlay {
   position: fixed;

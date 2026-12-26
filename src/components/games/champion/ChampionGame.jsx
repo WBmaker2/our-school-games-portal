@@ -21,7 +21,6 @@ import {
   ClimbingEngine
 } from './championLogic';
 import { championAudio } from './championAudio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import ChampionHowToPlayModal from './ChampionHowToPlayModal';
 import confetti from 'canvas-confetti';
 import './champion.css';
@@ -30,7 +29,6 @@ import {
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Trophy,
   Sparkles,
   Flame,
   Award,
@@ -38,13 +36,11 @@ import {
   Send,
   User,
   ArrowRight,
-  CheckCircle2,
   Flag,
-  Swords,
-  Scroll
+  Swords
 } from 'lucide-react';
 
-export default function ChampionGame({ onScoreSubmitted }) {
+export default function ChampionGame() {
   // Game Flow States
   // mode: 'team_select' | 'overworld' | 'playing_sport' | 'result'
   const [gameMode, setGameMode] = useState('team_select');
@@ -65,11 +61,8 @@ export default function ChampionGame({ onScoreSubmitted }) {
   // Arena Trigger Banner
   const [arenaPrompt, setArenaPrompt] = useState(null);
 
-  // Result & Leaderboard Submission
+  // Result
   const [lastMatchResult, setLastMatchResult] = useState(null); // { sport, score, won }
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Canvas & Physics Loop Refs
   const canvasRef = useRef(null);
@@ -194,8 +187,6 @@ export default function ChampionGame({ onScoreSubmitted }) {
     });
     setTotalScore(0);
     setLastMatchResult(null);
-    setSubmitSuccess(false);
-    setPlayerName('');
     playerRef.current.x = 12 * TILE_SIZE + 16;
     playerRef.current.y = 7 * TILE_SIZE + 16;
   };
@@ -205,30 +196,6 @@ export default function ChampionGame({ onScoreSubmitted }) {
     setSelectedTeam(team);
     championAudio.playBoost();
     setGameMode('overworld');
-  };
-
-  // Submit Score to Hall of Fame
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      const success = await submitScoreToDB('champion', playerName.trim(), totalScore);
-      if (success) {
-        setSubmitSuccess(true);
-        championAudio.playScrollWin();
-        if (onScoreSubmitted) {
-          setTimeout(() => {
-            onScoreSubmitted();
-          }, 800);
-        }
-      }
-    } catch (err) {
-      console.error('Score submit error:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   // ============================================================
@@ -1056,7 +1023,7 @@ export default function ChampionGame({ onScoreSubmitted }) {
           </div>
         )}
 
-        {/* 4. Single Match Result Modal (NO Leaderboard Form Here) */}
+        {/* 4. Single Match Result Modal */}
         {gameMode === 'result' && lastMatchResult && (
           <div className="game-result-modal">
             <div className="result-card">
@@ -1103,7 +1070,7 @@ export default function ChampionGame({ onScoreSubmitted }) {
                   </div>
                 </div>
                 <div className="status-hint-text">
-                  💡 4개의 성스러운 두루마리를 모두 모으면 <strong>4종목 총 합계 점수</strong>로 명예의 전당 최종 등록이 열립니다!
+                  💡 4개의 성스러운 두루마리를 모두 모으면 <strong>4종목 총 합계 점수</strong>를 확인할 수 있습니다!
                 </div>
               </div>
 
@@ -1117,7 +1084,7 @@ export default function ChampionGame({ onScoreSubmitted }) {
           </div>
         )}
 
-        {/* 5. Grand Champion Victory Ceremony Modal (Final 4 Scrolls Combined Total Score Leaderboard Registration) */}
+        {/* 5. Grand Champion Victory Ceremony Modal (Final 4 Scrolls Combined Total Score) */}
         {gameMode === 'grand_champion' && (
           <div className="game-result-modal grand-champion-modal">
             <div className="result-card grand-champion-card">
@@ -1154,36 +1121,6 @@ export default function ChampionGame({ onScoreSubmitted }) {
                 <div className="result-score-label">4종목 통합 최종 합계 점수</div>
                 <div className="result-score-val grand-val">{totalScore.toLocaleString()}점</div>
               </div>
-
-              {/* Hall of Fame Score Registration Form: ONLY on 4 scrolls completion and score > 100 */}
-              {totalScore > 100 && !submitSuccess && (
-                <form onSubmit={handleScoreSubmit} className="leaderboard-form">
-                  <div className="leaderboard-form-title">
-                    <Trophy size={16} className="icon-gold" />
-                    <span>우리학교 명예의 전당 최종 랭킹 등록</span>
-                  </div>
-                  <input
-                    type="text"
-                    className="leaderboard-input"
-                    placeholder="예: 홍길동"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    maxLength={10}
-                    required
-                  />
-                  <button type="submit" className="btn-submit-score btn-submit-grand" disabled={isSubmitting}>
-                    <Trophy size={18} />
-                    <span>{isSubmitting ? '명예의 전당 등록 중...' : '챔피언 최종 점수 등록하기'}</span>
-                  </button>
-                </form>
-              )}
-
-              {submitSuccess && (
-                <div className="submit-success-banner">
-                  <CheckCircle2 size={20} />
-                  <span>4종목 통합 최종 점수가 명예의 전당에 성공적으로 등록되었습니다!</span>
-                </div>
-              )}
 
               <div className="result-buttons-row">
                 <button className="btn-return-map" onClick={resetGame}>

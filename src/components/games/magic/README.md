@@ -31,7 +31,7 @@
 ---
 
 ## 🛠️ 4. 기술 아키텍처
-* **`MagicCatGame.jsx`**: 메인 리액트 래퍼, HUD, 게임오버/승리 모달, 랭킹 등록
+* **`MagicCatGame.jsx`**: 메인 리액트 래퍼, HUD, 게임오버/승리 모달
 * **`magicLogic.js`**: 60FPS Canvas 2D 렌더링, 모모/유령/보스 물리 및 파티클 연출
 * **`magicRecognizer.js`**: 마우스 & 터치 드로잉 기하학적 제스처 판정 엔진
 * **`magicAudio.js`**: Web Audio API 기반 마법 효과음 및 승리 팡파르 합성기

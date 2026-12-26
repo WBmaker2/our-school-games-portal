@@ -23,7 +23,6 @@ import {
 } from './schoolTagLogic';
 import { SchoolTagNetworkManager } from './schoolTagNetwork';
 import SchoolTagHowToPlayModal from './SchoolTagHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import {
   Volume2,
   VolumeX,
@@ -31,7 +30,6 @@ import {
   Play,
   Users,
   RotateCcw,
-  Key,
   ShieldAlert,
   Trophy,
   ArrowUp,
@@ -43,7 +41,7 @@ import {
 } from 'lucide-react';
 import './schooltag.css';
 
-export default function SchoolTagGame({ onScoreSubmitted }) {
+export default function SchoolTagGame() {
   // Game States
   const [gameState, setGameState] = useState(GAME_STATES.MENU);
   const [gameMode, setGameMode] = useState('SINGLE'); // 'SINGLE' or 'MULTI'
@@ -64,9 +62,6 @@ export default function SchoolTagGame({ onScoreSubmitted }) {
   // Results & Score
   const [finalScore, setFinalScore] = useState(0);
   const [gameResult, setGameResult] = useState(null); // 'ESCAPE_SUCCESS', 'CAUGHT', 'TIME_OVER'
-  const [playerNameInput, setPlayerNameInput] = useState('');
-  const [isSubmittingScore, setIsSubmittingScore] = useState(false);
-  const [isScoreSubmitted, setIsScoreSubmitted] = useState(false);
 
   // P2P Multi Room States
   const [roomCodeInput, setRoomCodeInput] = useState('');
@@ -314,7 +309,6 @@ export default function SchoolTagGame({ onScoreSubmitted }) {
     setRemainingTime(SCHOOL_TAG_CONSTANTS.MATCH_DURATION_SEC);
     setStaminaPercent(100);
     setGameResult(null);
-    setIsScoreSubmitted(false);
     hasMovedMouseRef.current = false;
 
     // Spawn Player (Runner) at center of clean floor tile in Classroom 1
@@ -730,27 +724,6 @@ export default function SchoolTagGame({ onScoreSubmitted }) {
     }
     schoolTagAudio.stopHeartbeat();
     setGameState(GAME_STATES.MENU);
-  };
-
-  // Handle Score Submission to Cloud DB (Strict Rule Enforcement)
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (finalScore <= 100 || isSubmittingScore || isScoreSubmitted) return;
-
-    const trimmedName = playerNameInput.trim() || '익명의 우리학교러';
-    setIsSubmittingScore(true);
-
-    try {
-      await submitScoreToDB('schooltag', trimmedName, finalScore);
-      setIsScoreSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmittingScore(false);
-    }
   };
 
   // --- Render 2D Canvas & Fog of War Lighting ---
@@ -1584,51 +1557,6 @@ export default function SchoolTagGame({ onScoreSubmitted }) {
                 <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>최종 달성 점수</span>
                 <span className="schooltag-score-value">{finalScore.toLocaleString()}점</span>
               </div>
-
-              {/* Strict Rule: Score Submission Form only shown if score > 100 */}
-              {finalScore > 100 ? (
-                <div style={{ marginBottom: '18px' }}>
-                  {!isScoreSubmitted ? (
-                    <form onSubmit={handleSubmitScore} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div style={{ fontSize: '0.85rem', color: '#fbbf24', fontWeight: '700' }}>
-                        🏆 명예의 전당 점수 등록
-                      </div>
-                      <input
-                        type="text"
-                        value={playerNameInput}
-                        onChange={(e) => setPlayerNameInput(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        style={{
-                          padding: '10px 14px',
-                          borderRadius: '10px',
-                          border: '1px solid rgba(56, 189, 248, 0.4)',
-                          background: '#1e293b',
-                          color: '#f8fafc',
-                          fontSize: '0.95rem',
-                          textAlign: 'center',
-                        }}
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmittingScore}
-                        className="schooltag-btn-primary"
-                        style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}
-                      >
-                        {isSubmittingScore ? '등록 중...' : '명예의 전당에 점수 기록하기'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div style={{ color: '#4ade80', fontWeight: '700', fontSize: '0.9rem', padding: '10px', background: 'rgba(34, 197, 94, 0.15)', borderRadius: '10px' }}>
-                      ✨ 명예의 전당 등록이 완료되었습니다!
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginBottom: '16px' }}>
-                  (100점을 초과하여 달성해야 명예의 전당에 점수를 등록할 수 있습니다.)
-                </div>
-              )}
 
               <button onClick={startSinglePlayerGame} className="schooltag-btn-primary">
                 다시 플레이하기

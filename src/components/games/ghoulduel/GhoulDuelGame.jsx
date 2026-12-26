@@ -4,16 +4,15 @@ import { ghoulAudio } from './ghoulDuelAudio';
 import { ghoulNet, GhoulDuelNetworkManager } from './ghoulDuelNetwork';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, DIFFICULTY_PRESETS } from './ghoulDuelConstants';
 import GhoulDuelHowToPlayModal from './GhoulDuelHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Trophy, RotateCcw, Volume2, VolumeX, HelpCircle,
-  Sparkles, Flame, Zap, Award, CheckCircle2, User, Send, Play,
+  Sparkles, Flame, Zap, User, Send, Play,
   Users, Globe, Copy, Check, LogOut, Dices, Shield, ArrowRightLeft
 } from 'lucide-react';
 import './ghoulduel.css';
 
-export default function GhoulDuelGame({ onScoreSubmitted }) {
+export default function GhoulDuelGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqAnimRef = useRef(null);
@@ -43,11 +42,6 @@ export default function GhoulDuelGame({ onScoreSubmitted }) {
   // Final Match Result State
   const [gameResult, setGameResult] = useState(null);
 
-  // Leaderboard Form State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-
   // Touch Virtual Joystick State
   const joystickRef = useRef(null);
   const [isDraggingJoystick, setIsDraggingJoystick] = useState(false);
@@ -57,9 +51,6 @@ export default function GhoulDuelGame({ onScoreSubmitted }) {
   const handleGameOver = useCallback((stats) => {
     setGameResult(stats);
     setGameState('GAME_OVER');
-    setPlayerName('');
-    setIsSubmitted(false);
-    setIsSubmitting(false);
     haptics.success();
   }, []);
 
@@ -378,33 +369,6 @@ export default function GhoulDuelGame({ onScoreSubmitted }) {
       const normX = (tx / maxRadius) * 1.5;
       const normY = (ty / maxRadius) * 1.5;
       logicRef.current.setJoystick({ x: normX, y: normY });
-    }
-  };
-
-  // Leaderboard Score Submit Handler (Only for P2P and score > 100)
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (playMode !== 'P2P') return;
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    const finalPlayerScore = gameResult ? gameResult.playerScore : playerDeposited;
-    if (finalPlayerScore <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('ghoulduel', playerName.trim(), finalPlayerScore);
-      setIsSubmitted(true);
-      haptics.success();
-
-      if (onScoreSubmitted) {
-        setTimeout(() => {
-          onScoreSubmitted();
-        }, 1200);
-      }
-    } catch (err) {
-      console.error('Failed to submit ghoulduel score:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -851,52 +815,6 @@ export default function GhoulDuelGame({ onScoreSubmitted }) {
                   ⚡ 꼬리 가로채기(스틸): <strong className="text-amber-400">{gameResult.playerStolen}회</strong>
                 </div>
               </div>
-
-              {/* 5. LEADERBOARD SUBMISSION: ONLY FOR P2P MULTIPLAYER MODE */}
-              {playMode === 'P2P' ? (
-                gameResult.playerScore > 100 ? (
-                  <div className="leaderboard-submit-form">
-                    <div className="form-label">
-                      <Award size={16} className="text-amber-400" />
-                      <span>우리학교 명예의 전당 점수 등록 (실시간 대전 기록)</span>
-                    </div>
-
-                    {!isSubmitted ? (
-                      <form onSubmit={handleSubmitScore} className="input-submit-row">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          required
-                          className="name-input"
-                        />
-                        <button
-                          type="submit"
-                          disabled={isSubmitting || !playerName.trim()}
-                          className="btn-submit-score"
-                        >
-                          {isSubmitting ? '등록 중...' : '등록하기'}
-                        </button>
-                      </form>
-                    ) : (
-                      <div className="score-submitted-badge">
-                        <CheckCircle2 size={16} className="inline mr-1" />
-                        명예의 전당 등록이 완료되었습니다!
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div style={{ fontSize: '11px', color: '#94a3b8', textAlign: 'center', margin: '8px 0', padding: '8px', background: 'rgba(30, 41, 59, 0.6)', borderRadius: '8px' }}>
-                    ※ 명예의 전당 점수 등록은 100점을 초과하여 달성한 경우에만 가능합니다. (현재 개인 점수: {gameResult.playerScore}점)
-                  </div>
-                )
-              ) : (
-                <div className="p2p-single-notice-box">
-                  💡 <strong>명예의 전당 랭킹 등록</strong>은 친구들과 함께 플레이하는 <strong>'실시간 친구 대전(P2P)'</strong> 모드에서만 가능합니다.
-                </div>
-              )}
 
               {/* 6. Restart / Return Actions */}
               <div className="screen-actions">

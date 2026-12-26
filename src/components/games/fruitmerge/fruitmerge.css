@@ -385,68 +385,6 @@
   line-height: 1;
 }
 
-/* Leaderboard Input Form */
-.fruit-leaderboard-box {
-  margin-top: 14px;
-  padding: 14px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  border-radius: 14px;
-}
-
-.fruit-name-input {
-  width: 100%;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1.5px solid rgba(245, 158, 11, 0.4);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 600;
-  outline: none;
-  transition: border-color 0.2s ease;
-  text-align: center;
-}
-
-.fruit-name-input:focus {
-  border-color: #f59e0b;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
-}
-
-.fruit-name-input::placeholder {
-  color: #64748b;
-  font-weight: 400;
-}
-
-.fruit-submit-btn {
-  width: 100%;
-  margin-top: 10px;
-  padding: 10px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  border: none;
-  border-radius: 10px;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
-  transition: all 0.15s ease;
-}
-
-.fruit-submit-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  transform: translateY(-1px);
-}
-
-.fruit-submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .fruit-retry-btn {
   width: 100%;
   margin-top: 12px;

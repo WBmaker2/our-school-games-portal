@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { soundFx } from '../../../utils/audio';
-import { saveScore, getHighScore } from '../../../utils/leaderboard';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
+import { savePersonalBest, getPersonalBest } from '../../../utils/personalBest';
 import { haptics } from '../../../utils/haptics';
 import {
   Play,
@@ -9,12 +8,10 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
-  Trophy,
   ArrowUp,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  Sparkles,
   Zap,
   Heart
 } from 'lucide-react';
@@ -33,15 +30,13 @@ import {
   SNAKE_THEMES
 } from './snakeConstants';
 
-export default function SnakeGame({ onScoreSubmitted }) {
+export default function SnakeGame() {
   const canvasRef = useRef(null);
   const [score, setScore] = useState(0);
   const [applesEaten, setApplesEaten] = useState(0);
-  const [highScore, setHighScore] = useState(() => getHighScore('snake'));
+  const [highScore, setHighScore] = useState(() => getPersonalBest('snake'));
   const [gameState, setGameState] = useState('IDLE');
   const [isMuted, setIsMuted] = useState(false);
-  const [studentName, setStudentName] = useState('');
-  const [submitted, setSubmitted] = useState(false);
   const [comboBadge, setComboBadge] = useState('');
   const [gameOverReason, setGameOverReason] = useState('장애물에 충돌했습니다!');
   const [snakeLength, setSnakeLength] = useState(INITIAL_SNAKE.length);
@@ -169,7 +164,6 @@ export default function SnakeGame({ onScoreSubmitted }) {
     setScore(0);
     setApplesEaten(0);
     setSnakeLength(3);
-    setSubmitted(false);
     setGameState('PLAYING');
   }, [spawnFood]);
 
@@ -213,15 +207,6 @@ export default function SnakeGame({ onScoreSubmitted }) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [gameState, restartGame, changeDirection]);
-
-  // Score Submit Handler
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!studentName.trim() || score <= 100) return;
-    await submitScoreToDB('snake', studentName, score);
-    setSubmitted(true);
-    if (onScoreSubmitted) onScoreSubmitted();
-  };
 
   // Main 60fps Animation and Fixed-Interval Tick Loop
   useEffect(() => {
@@ -268,7 +253,7 @@ export default function SnakeGame({ onScoreSubmitted }) {
         setGameState('GAMEOVER');
         if (s.scoreVal > highScore) {
           setHighScore(s.scoreVal);
-          saveScore('snake', s.scoreVal);
+          savePersonalBest('snake', s.scoreVal);
         }
         return;
       }
@@ -281,7 +266,7 @@ export default function SnakeGame({ onScoreSubmitted }) {
           setGameState('GAMEOVER');
           if (s.scoreVal > highScore) {
             setHighScore(s.scoreVal);
-            saveScore('snake', s.scoreVal);
+            savePersonalBest('snake', s.scoreVal);
           }
           return;
         }
@@ -295,7 +280,7 @@ export default function SnakeGame({ onScoreSubmitted }) {
           setGameState('GAMEOVER');
           if (s.scoreVal > highScore) {
             setHighScore(s.scoreVal);
-            saveScore('snake', s.scoreVal);
+            savePersonalBest('snake', s.scoreVal);
           }
           return;
         }
@@ -860,41 +845,6 @@ export default function SnakeGame({ onScoreSubmitted }) {
                 (사과 {applesEaten}개 / 길이 {snakeLength})
               </span>
             </p>
-
-            {score > 100 ? (
-              !submitted ? (
-                <form onSubmit={handleScoreSubmit} className="snake-score-form">
-                  <label style={{ fontSize: '12px', color: '#34D399', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                    <Sparkles style={{ width: '14px', height: '14px' }} /> 우리학교 명예의 전당 점수 등록
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="예: 홍길동"
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    className="snake-score-input"
-                    maxLength={16}
-                    required
-                  />
-                  <button type="submit" className="btn-gold text-xs font-black justify-center py-2.5 shadow-lg">
-                    <Trophy className="w-4 h-4 text-slate-950" /> 랭킹 등록하기
-                  </button>
-                </form>
-              ) : (
-                <p style={{ color: '#34D399', fontWeight: 900, background: 'rgba(6, 78, 59, 0.8)', border: '1.5px solid #10B981', padding: '8px 18px', borderRadius: '12px' }}>
-                  ✅ 우리학교 명예의 전당에 성공적으로 등록되었습니다!
-                </p>
-              )
-            ) : (
-              <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(255, 255, 255, 0.15)', padding: '10px 16px', borderRadius: '14px', maxWidth: '300px', textAlign: 'center' }}>
-                <p style={{ fontSize: '12px', color: '#34D399', fontWeight: 800, marginBottom: '2px' }}>
-                  💡 100점 초과 달성 시 랭킹에 등록할 수 있어요!
-                </p>
-                <p style={{ fontSize: '11px', color: '#94A3B8' }}>
-                  사과를 더 많이 먹고 100점을 돌파해보세요 🐍
-                </p>
-              </div>
-            )}
 
             <button onClick={restartGame} className="btn-gold" style={{ marginTop: '6px' }}>
               <RotateCcw style={{ width: '18px', height: '18px' }} /> 다시 도전하기

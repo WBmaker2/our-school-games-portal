@@ -79,7 +79,7 @@ export const MATCH_CONFIG = {
   BALLS_PER_PLAYER: 3,     // 1엔드당 3구씩 (총 6구 투구)
   TARGET_WIN_SCORE: 13,
   
-  // Scoring points for leaderboard calculation
+  // Scoring points for final score calculation
   WIN_BONUS: 400,
   ROUND_POINT_SCORE: 150,  // 엔드 득점당 150점
   BULLSEYE_BONUS: 200,     // 뷔슈 20cm 이내 안착 보너스

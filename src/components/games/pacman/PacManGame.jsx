@@ -1,22 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PACMAN_MAZE_GRID, TILE_SIZE, COLS, ROWS, LETTER_REGIONS } from './mazeData';
 import { soundFx } from '../../../utils/audio';
-import { saveScore, getHighScore } from '../../../utils/leaderboard';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
+import { savePersonalBest, getPersonalBest } from '../../../utils/personalBest';
 import { haptics } from '../../../utils/haptics';
-import { Play, Pause, RotateCcw, Volume2, VolumeX, Trophy, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { Play, Pause, RotateCcw, Volume2, VolumeX, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import './pacman.css';
 
-export default function PacManGame({ onScoreSubmitted }) {
+export default function PacManGame() {
   const canvasRef = useRef(null);
   const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(() => getHighScore('pacman'));
+  const [highScore, setHighScore] = useState(() => getPersonalBest('pacman'));
   const [lives, setLives] = useState(3);
   const [gameState, setGameState] = useState('IDLE');
   const [isMuted, setIsMuted] = useState(false);
-  const [studentName, setStudentName] = useState('');
-  const [submitted, setSubmitted] = useState(false);
   const [comboText, setComboText] = useState('');
 
   const gameStateRef = useRef({
@@ -103,7 +100,6 @@ export default function PacManGame({ onScoreSubmitted }) {
     g.invincibleUntil = Date.now() + 3000;
     setScore(0);
     setLives(3);
-    setSubmitted(false);
     triggerComboMsg('🛡️ 3초 무적 보호막 발동!');
     setGameState('PLAYING');
 
@@ -268,7 +264,8 @@ export default function PacManGame({ onScoreSubmitted }) {
               setLives(g.lives);
               if (g.lives <= 0) {
                 setGameState('GAMEOVER');
-                if (g.score > highScore) setHighScore(g.score);
+                setHighScore((best) => Math.max(best, g.score));
+                savePersonalBest('pacman', g.score);
               } else {
                 p.x = 16; p.y = 11; p.dx = 0; p.dy = 0; p.nextDx = 0; p.nextDy = 0;
                 g.invincibleUntil = Date.now() + 3000;
@@ -473,15 +470,6 @@ export default function PacManGame({ onScoreSubmitted }) {
     return () => cancelAnimationFrame(animationFrameId);
   }, [gameState]);
 
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!studentName.trim() || score <= 100) return;
-    saveScore('pacman', studentName, score);
-    await submitScoreToDB('pacman', studentName, score);
-    setSubmitted(true);
-    if (onScoreSubmitted) onScoreSubmitted();
-  };
-
   return (
     <div className="pacman-game-wrap">
       {/* 1. Header Bar with Dedicated CSS Styling */}
@@ -574,50 +562,12 @@ export default function PacManGame({ onScoreSubmitted }) {
         {(gameState === 'GAMEOVER' || gameState === 'VICTORY') && (
           <div className="pacman-overlay-screen">
             <h3 className={`pacman-overlay-title ${gameState === 'VICTORY' ? 'title-victory' : 'title-gameover'}`}>
-              {gameState === 'VICTORY' ? '🎉 전교 1위 등극! 축하합니다!' : '💀 유령에게 잡혔습니다!'}
+              {gameState === 'VICTORY' ? '🎉 클리어 성공! 축하합니다!' : '💀 유령에게 잡혔습니다!'}
             </h3>
             <p className="pacman-final-score">
               최종 획득 점수: <span className="pacman-final-score-val">{score.toLocaleString()}점</span>
             </p>
 
-            {score > 100 ? (
-              !submitted ? (
-                <form onSubmit={handleScoreSubmit} className="pacman-score-form">
-                  <div className="pacman-score-form__header">
-                    <Sparkles className="w-4 h-4 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
-                    <span>우리학교 명예의 전당 점수 등록</span>
-                  </div>
-                  <div className="pacman-score-form__input-wrap">
-                    <span className="pacman-score-form__input-icon">✏️</span>
-                    <input
-                      type="text"
-                      placeholder="예: 홍길동"
-                      value={studentName}
-                      onChange={(e) => setStudentName(e.target.value)}
-                      className="pacman-score-form__input"
-                      maxLength={16}
-                      required
-                    />
-                  </div>
-                  <button type="submit" className="pacman-score-form__submit">
-                    <Trophy className="w-4 h-4" /> 랭킹 등록하기
-                  </button>
-                </form>
-              ) : (
-                <p className="pacman-success-badge">
-                  ✅ 우리학교 명예의 전당에 성공적으로 등록되었습니다!
-                </p>
-              )
-            ) : (
-              <div className="pacman-low-score-notice">
-                <p className="text-xs text-amber-300 font-bold mb-1">
-                  💡 100점 초과 달성 시 랭킹에 등록할 수 있어요!
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  다시 도전해서 더 높은 점수를 노려보세요 🔥
-                </p>
-              </div>
-            )}
           </div>
         )}
       </div>

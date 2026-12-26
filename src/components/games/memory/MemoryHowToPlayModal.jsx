@@ -58,15 +58,14 @@ export default function MemoryHowToPlayModal({ isOpen, onClose }) {
             </ul>
           </div>
 
-          {/* Score & Ranking Tips */}
+          {/* Score Tips */}
           <div className="bg-slate-800/70 border border-emerald-500/30 rounded-xl p-4">
             <div className="flex items-center gap-2 font-bold text-emerald-300 mb-2">
               <Trophy className="w-4 h-4 text-amber-400" />
-              <span>🏆 명예의 전당 랭킹 등록 규칙</span>
+              <span>🏆 고득점 팁</span>
             </div>
             <ul className="space-y-1.5 text-xs text-slate-300 list-disc list-inside leading-relaxed">
-              <li>게임 종료 후 <strong>100점 초과</strong> 달성 시 학교 명예의 전당에 점수를 등록할 수 있습니다.</li>
-              <li>높은 난이도와 연속 콤보를 유지하면 학교 최고 기록의 주인공이 될 수 있습니다!</li>
+              <li>높은 난이도와 연속 콤보를 유지하면 더 높은 점수를 얻을 수 있습니다!</li>
             </ul>
           </div>
         </div>

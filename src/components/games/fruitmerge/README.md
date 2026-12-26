@@ -26,7 +26,7 @@
 ## ⚙️ 파일 아키텍처 및 독립 폴더 구조
 ```
 src/components/games/fruitmerge/
-├── FruitMergeGame.jsx             # 메인 리액트 컴포넌트, 크레인 조준, 게임루프, 랭킹 등록
+├── FruitMergeGame.jsx             # 메인 리액트 컴포넌트, 크레인 조준, 게임루프
 ├── FruitMergeHowToPlayModal.jsx   # 게임 방법 및 11단계 과일 도감 모달
 ├── fruitMergePhysics.js          # 초정밀 2D 원형 물리 연산 (반발력, 중력, 서브스텝, Squash & Stretch)
 ├── fruitMergeConstants.js        # 11단계 과일 파라미터, 박스 규격, 물리 상수
@@ -42,4 +42,3 @@ src/components/games/fruitmerge/
 * **스쿼시 & 스트레치 (Squash & Stretch) 쫀득한 탄성 변형**: 과일이 충돌할 때 자연스럽게 찌그러졌다가 펴지는 젤리 탄성 애니메이션.
 * **표정 렌더링**: 눈 깜빡임(Blink), 입 모양 등 귀여운 표정 프로시저럴 드로잉.
 * **비상 상자 흔들기 (Shake Chance)**: 과일이 구석에 끼었을 때 흔들어 탈출시키는 비상 스킬 2회 제공.
-* **우리학교 명예의 전당 연동**: 100점 초과 득점 시 실시간 전교 랭킹 등록 및 자동 탭 동기화.

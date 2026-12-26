@@ -3,14 +3,12 @@ import { CANVAS_WIDTH, CANVAS_HEIGHT } from './skyJumperConstants';
 import { SkyJumperPhysics } from './skyJumperPhysics';
 import { skyJumperAudio } from './skyJumperAudio';
 import SkyJumperHowToPlayModal from './SkyJumperHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   RotateCcw,
   HelpCircle,
-  Trophy,
   Play,
   Pause,
   ArrowLeft,
@@ -22,7 +20,7 @@ import {
 } from 'lucide-react';
 import './skyjumper.css';
 
-export default function SkyJumperGame({ onScoreSubmitted }) {
+export default function SkyJumperGame() {
   // Game States
   const [gameState, setGameState] = useState('READY'); // 'READY' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'GAME_OVER'
   const [countdownNumber, setCountdownNumber] = useState(3);
@@ -38,11 +36,6 @@ export default function SkyJumperGame({ onScoreSubmitted }) {
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToOpen, setIsHowToOpen] = useState(false);
   const [gameOverReason, setGameOverReason] = useState('추락');
-
-  // Leaderboard State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   // Canvas & Physics Engine Refs
   const canvasRef = useRef(null);
@@ -216,7 +209,6 @@ export default function SkyJumperGame({ onScoreSubmitted }) {
     }
 
     setScore(0);
-    setHasSubmitted(false);
     setCountdownNumber(3);
     setGameState('COUNTDOWN');
     skyJumperAudio.playCountdownBeep(false);
@@ -311,26 +303,6 @@ export default function SkyJumperGame({ onScoreSubmitted }) {
     if (dpadIntervalRef.current) {
       clearInterval(dpadIntervalRef.current);
       dpadIntervalRef.current = null;
-    }
-  };
-
-  // Submit Leaderboard Score
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    const cleanName = playerName.trim();
-    if (!cleanName || isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('skyjumper', cleanName, score);
-      setHasSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit skyjumper score:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -472,36 +444,6 @@ export default function SkyJumperGame({ onScoreSubmitted }) {
                 </span>
               </div>
             </div>
-
-            {/* Honor of School Leaderboard Submit Form (Only if score > 100) */}
-            {score > 100 && !hasSubmitted && (
-              <form onSubmit={handleScoreSubmit} className="sj-submit-form">
-                <span style={{ fontSize: '12px', color: '#FDE047', fontWeight: 800 }}>
-                  🏆 우리학교 실시간 명예의 전당 랭킹 등록
-                </span>
-                <div className="sj-input-row">
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={e => setPlayerName(e.target.value)}
-                    placeholder="예: 홍길동"
-                    maxLength={10}
-                    className="sj-name-input"
-                    disabled={isSubmitting}
-                  />
-                  <button type="submit" disabled={isSubmitting || !playerName.trim()} className="sj-submit-btn">
-                    <Trophy style={{ width: '14px', height: '14px' }} />
-                    {isSubmitting ? '등록 중...' : '등록하기'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {hasSubmitted && (
-              <div style={{ color: '#34D399', fontWeight: 800, fontSize: '13px', marginBottom: '14px' }}>
-                ✅ 명예의 전당에 기록이 성공적으로 등록되었습니다!
-              </div>
-            )}
 
             <button onClick={startCountdown} className="sj-btn-primary">
               <RotateCcw style={{ width: '18px', height: '18px' }} />

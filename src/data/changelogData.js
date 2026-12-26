@@ -3,11 +3,30 @@
 
 export const CHANGELOG_DATA = [
   {
+    version: 'v2.1.0',
+    date: '2026-12-26',
+    title: '🎮 명예의 전당 종료 및 게임 화면 간소화',
+    badge: 'LATEST',
+    badgeColor: 'emerald',
+    items: [
+      {
+        tag: 'PORTAL',
+        tagColor: 'blue',
+        text: '[명예의 전당 종료] 학교 랭킹 화면과 게임 종료 후 이름·점수 등록 기능을 모두 종료하고, 이름 입력 없이 바로 게임을 즐길 수 있도록 변경'
+      },
+      {
+        tag: 'GAME',
+        tagColor: 'emerald',
+        text: '[개인 최고 기록] 팩맨·공룡 달리기·스네이크·솔리테어의 최고 기록은 이름 없이 사용 중인 기기에만 저장되도록 변경'
+      }
+    ]
+  },
+  {
     version: 'v2.0.3',
     date: '2026-12-26',
     title: '🏆 명예의 전당 화면 표시 안정성 개선',
-    badge: 'LATEST',
-    badgeColor: 'emerald',
+    badge: 'UPDATE',
+    badgeColor: 'blue',
     items: [
       {
         tag: 'LEADERBOARD',

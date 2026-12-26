@@ -7,14 +7,12 @@ import {
 import { PhysicsEngine } from './brickBreakerPhysics';
 import { brickAudio } from './brickBreakerAudio';
 import BrickBreakerHowToPlayModal from './BrickBreakerHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   RotateCcw,
   HelpCircle,
-  Trophy,
   Play,
   Pause,
   ArrowLeft,
@@ -25,7 +23,7 @@ import {
 } from 'lucide-react';
 import './brickbreaker.css';
 
-export default function BrickBreakerGame({ onScoreSubmitted }) {
+export default function BrickBreakerGame() {
   // Game Session States
   const [gameState, setGameState] = useState('READY'); // 'READY' | 'PLAYING' | 'PAUSED' | 'STAGE_CLEAR' | 'ALL_CLEAR' | 'GAME_OVER'
   const [score, setScore] = useState(0);
@@ -41,11 +39,6 @@ export default function BrickBreakerGame({ onScoreSubmitted }) {
   const [lives, setLives] = useState(3);
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToOpen, setIsHowToOpen] = useState(false);
-
-  // Leaderboard Submit Form State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   // Canvas and Engine Refs
   const canvasRef = useRef(null);
@@ -133,8 +126,6 @@ export default function BrickBreakerGame({ onScoreSubmitted }) {
     setScore(0);
     setLives(3);
     setStageIndex(0);
-    setHasSubmitted(false);
-    setPlayerName('');
     engineRef.current.loadStage(STAGE_MAPS[0]);
     setGameState('READY');
   }, []);
@@ -283,26 +274,6 @@ export default function BrickBreakerGame({ onScoreSubmitted }) {
     if (moveIntervalRef.current) {
       clearInterval(moveIntervalRef.current);
       moveIntervalRef.current = null;
-    }
-  };
-
-  // Leaderboard Score Submit
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    const cleanName = playerName.trim();
-    if (!cleanName || isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('brickbreaker', cleanName, score);
-      setHasSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -458,36 +429,6 @@ export default function BrickBreakerGame({ onScoreSubmitted }) {
               </div>
             </div>
 
-            {/* Honor of School Leaderboard Submit Form (Only if score > 100) */}
-            {score > 100 && !hasSubmitted && (
-              <form onSubmit={handleScoreSubmit} className="bb-submit-form">
-                <span style={{ fontSize: '12px', color: '#FDE047', fontWeight: 800 }}>
-                  🏆 우리학교 실시간 명예의 전당 랭킹 등록
-                </span>
-                <div className="bb-input-row">
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={e => setPlayerName(e.target.value)}
-                    placeholder="예: 홍길동"
-                    maxLength={10}
-                    className="bb-name-input"
-                    disabled={isSubmitting}
-                  />
-                  <button type="submit" disabled={isSubmitting || !playerName.trim()} className="bb-submit-btn">
-                    <Trophy style={{ width: '14px', height: '14px' }} />
-                    {isSubmitting ? '등록 중...' : '등록하기'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {hasSubmitted && (
-              <div style={{ color: '#34D399', fontWeight: 800, fontSize: '13px', marginBottom: '14px' }}>
-                ✅ 명예의 전당에 점수가 성공적으로 등록되었습니다!
-              </div>
-            )}
-
             <button onClick={resetGame} className="bb-btn-primary">
               <RotateCcw style={{ width: '18px', height: '18px' }} />
               처음부터 다시 도전
@@ -512,36 +453,6 @@ export default function BrickBreakerGame({ onScoreSubmitted }) {
                 <span className="bb-score-col-val" style={{ color: '#38BDF8' }}>{bestScore.toLocaleString()}</span>
               </div>
             </div>
-
-            {/* Honor of School Leaderboard Submit Form (Only if score > 100) */}
-            {score > 100 && !hasSubmitted && (
-              <form onSubmit={handleScoreSubmit} className="bb-submit-form">
-                <span style={{ fontSize: '12px', color: '#FDE047', fontWeight: 800 }}>
-                  🏆 우리학교 실시간 명예의 전당 랭킹 등록
-                </span>
-                <div className="bb-input-row">
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={e => setPlayerName(e.target.value)}
-                    placeholder="예: 홍길동"
-                    maxLength={10}
-                    className="bb-name-input"
-                    disabled={isSubmitting}
-                  />
-                  <button type="submit" disabled={isSubmitting || !playerName.trim()} className="bb-submit-btn">
-                    <Trophy style={{ width: '14px', height: '14px' }} />
-                    {isSubmitting ? '등록 중...' : '등록하기'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {hasSubmitted && (
-              <div style={{ color: '#34D399', fontWeight: 800, fontSize: '13px', marginBottom: '14px' }}>
-                ✅ 명예의 전당에 점수가 성공적으로 등록되었습니다!
-              </div>
-            )}
 
             <button onClick={resetGame} className="bb-btn-primary">
               <RotateCcw style={{ width: '18px', height: '18px' }} />

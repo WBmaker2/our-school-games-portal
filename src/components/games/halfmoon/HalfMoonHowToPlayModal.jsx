@@ -121,7 +121,7 @@ export default function HalfMoonHowToPlayModal({ isOpen, onClose }) {
             <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-300">
               <li>보드의 <strong>정중앙 슬롯</strong>은 최대 8개 방향과 인접하므로 콤보를 터뜨리기 가장 좋은 명당입니다!</li>
               <li>손패에서 카드를 고른 후 빈 슬롯에 마우스를 올리면 <strong>예상 획득 점수가 미리 표시</strong>됩니다.</li>
-              <li>3개의 스테이지를 모두 클리어하면 거대한 <strong>스테이지 클리어 보너스</strong>를 획득하여 명예의 전당 1위에 오를 수 있습니다!</li>
+              <li>3개의 스테이지를 모두 클리어하면 거대한 <strong>스테이지 클리어 보너스</strong>를 획득합니다!</li>
             </ul>
           </section>
 

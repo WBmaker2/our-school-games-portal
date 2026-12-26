@@ -447,23 +447,6 @@
   background: #475569;
 }
 
-.olympics-name-input {
-  flex: 1;
-  background: #1E293B;
-  border: 2px solid #F59E0B;
-  border-radius: 14px;
-  padding: 10px 14px;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 800;
-  outline: none;
-}
-
-.olympics-name-input::placeholder {
-  color: #94A3B8;
-  font-weight: 600;
-}
-
 /* Custom Retry Button (High-Contrast & Tactile Design) */
 .olympics-btn-retry {
   display: flex !important;

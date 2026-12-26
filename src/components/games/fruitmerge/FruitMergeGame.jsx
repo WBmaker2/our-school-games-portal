@@ -14,7 +14,6 @@ import {
 import { fruitAudio } from './fruitMergeAudio';
 import { PhysicsEngine, Fruit } from './fruitMergePhysics';
 import FruitMergeHowToPlayModal from './FruitMergeHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import './fruitmerge.css';
 import {
@@ -23,17 +22,14 @@ import {
   HelpCircle,
   RotateCcw,
   Sparkles,
-  Trophy,
   Dices,
-  Send,
   User,
-  CheckCircle2,
   ArrowLeft,
   ArrowRight,
   ArrowDown
 } from 'lucide-react';
 
-export default function FruitMergeGame({ onScoreSubmitted }) {
+export default function FruitMergeGame() {
   // Game States
   const [gameState, setGameState] = useState('playing'); // 'playing' | 'gameover'
   const [score, setScore] = useState(0);
@@ -54,11 +50,6 @@ export default function FruitMergeGame({ onScoreSubmitted }) {
   const [currentLevel, setCurrentLevel] = useState(() => getRandomSpawnFruit());
   const [nextLevel, setNextLevel] = useState(() => getRandomSpawnFruit());
   const [canDrop, setCanDrop] = useState(true);
-
-  // Leaderboard Form State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Canvas & Physics Refs
   const canvasRef = useRef(null);
@@ -91,9 +82,6 @@ export default function FruitMergeGame({ onScoreSubmitted }) {
     setShakeCount(2);
     setCanDrop(true);
     setGameState('playing');
-    setPlayerName('');
-    setSubmitSuccess(false);
-    setIsSubmitting(false);
     lastDropTimeRef.current = 0;
   }, []);
 
@@ -235,7 +223,7 @@ export default function FruitMergeGame({ onScoreSubmitted }) {
   // Keyboard Controls (Arrow Keys, A/D, Space, Down, Enter, Z)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Ignore key events if user is typing their name in the Leaderboard form
+      // Ignore key events if user is typing in an input
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
         return;
       }
@@ -372,29 +360,6 @@ export default function FruitMergeGame({ onScoreSubmitted }) {
     }
   };
 
-  // Submit High Score to Leaderboard DB
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (score <= 100 || isSubmitting) return;
-
-    const cleanName = playerName.trim() || '우리 학교 학생';
-    setIsSubmitting(true);
-
-    try {
-      await submitScoreToDB('fruitmerge', cleanName, score);
-      setSubmitSuccess(true);
-      if (onScoreSubmitted) {
-        setTimeout(() => {
-          onScoreSubmitted();
-        }, 600);
-      }
-    } catch (err) {
-      console.error('Score submission error:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const nextFruitData = FRUITS[nextLevel];
 
   return (
@@ -493,56 +458,6 @@ export default function FruitMergeGame({ onScoreSubmitted }) {
                   최고 기록: {bestScore.toLocaleString()}점 · 최고 달성: {FRUITS[maxFruitLevel]?.emoji} {FRUITS[maxFruitLevel]?.name}
                 </div>
               </div>
-
-              {/* Leaderboard Form: ONLY rendered if score > 100 */}
-              {score > 100 ? (
-                <div className="fruit-leaderboard-box">
-                  <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-400 mb-2">
-                    <Trophy className="w-4 h-4" />
-                    우리학교 명예의 전당 등록
-                  </div>
-
-                  {!submitSuccess ? (
-                    <form onSubmit={handleScoreSubmit} className="space-y-2">
-                      <div className="relative">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          className="fruit-name-input"
-                          disabled={isSubmitting}
-                          autoFocus
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="fruit-submit-btn"
-                      >
-                        {isSubmitting ? (
-                          <span>등록 중...</span>
-                        ) : (
-                          <>
-                            <Send className="w-4 h-4" />
-                            <span>명예의 전당 점수 등록</span>
-                          </>
-                        )}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="py-2 flex items-center justify-center gap-1.5 text-emerald-400 text-xs font-bold bg-emerald-950/60 rounded-lg border border-emerald-500/30">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>명예의 전당에 성공적으로 등록되었습니다!</span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-2.5 bg-slate-900/60 border border-slate-800 rounded-xl text-xs text-slate-400">
-                  💡 100점 초과 달성 시 명예의 전당에 등록할 수 있습니다.
-                </div>
-              )}
 
               {/* Play Again Button */}
               <button onClick={handleRestart} className="fruit-retry-btn">

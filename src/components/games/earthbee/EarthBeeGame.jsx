@@ -12,25 +12,20 @@ import {
   CLEAR_BONUS_SCORE,
   ECO_FACTS
 } from './earthBeeConstants';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Trophy,
   Star,
   Sparkles,
-  Check,
   Heart,
-  Play,
   ArrowUp,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  Sun,
-  Sunset
+  Sun
 } from 'lucide-react';
 import './earthbee.css';
 
@@ -66,7 +61,7 @@ const DIRECTION_KEYS = {
   'ㅇ': 'right'
 };
 
-export default function EarthBeeGame({ onScoreSubmitted }) {
+export default function EarthBeeGame() {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const animFrameIdRef = useRef(null);
@@ -97,12 +92,6 @@ export default function EarthBeeGame({ onScoreSubmitted }) {
   // Educational Eco Fact Toast
   const [factMessage, setFactMessage] = useState(ECO_FACTS[0]);
   const [showFact, setShowFact] = useState(true);
-
-  // Leaderboard Form
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Active key state tracking
   const keysPressedRef = useRef({ up: false, down: false, left: false, right: false });
@@ -345,9 +334,6 @@ export default function EarthBeeGame({ onScoreSubmitted }) {
     setIsCleared(false);
     setIsGameOver(false);
     setIsPlaying(true);
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
   };
 
   // D-Pad Button Helper for Touch & Click Controls
@@ -358,32 +344,6 @@ export default function EarthBeeGame({ onScoreSubmitted }) {
       earthBeeAudio.init();
       earthBeeAudio.startFlightHum();
       haptics.light();
-    }
-  };
-
-  // Leaderboard Score Submission (strictly score > 100)
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (score <= 100) return;
-    if (!playerName.trim()) {
-      setSubmitError('이름을 입력해 주세요!');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      await submitScoreToDB('earthbee', playerName.trim(), score);
-      setIsSubmitted(true);
-      haptics.success();
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      setSubmitError('등록 중 오류가 발생했습니다. 다시 시도해 주세요.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -514,53 +474,6 @@ export default function EarthBeeGame({ onScoreSubmitted }) {
                   </span>
                 </div>
               </div>
-
-              {/* Leaderboard Submission Area (strictly score > 100) */}
-              {score > 100 ? (
-                <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5 mb-3">
-                  <div className="flex items-center justify-center gap-1.5 text-xs text-amber-300 font-bold mb-2">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>우리학교 명예의 전당 랭킹 등록</span>
-                  </div>
-
-                  {isSubmitted ? (
-                    <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold text-xs py-1.5">
-                      <Check className="w-4 h-4" />
-                      <span>명예의 전당에 성공적으로 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="earthbee-input-row">
-                      <input
-                        type="text"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={10}
-                        className="earthbee-name-input"
-                        disabled={isSubmitting}
-                        required
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="earthbee-btn-submit"
-                      >
-                        {isSubmitting ? '등록 중...' : '기록 등록'}
-                      </button>
-                    </form>
-                  )}
-
-                  {submitError && (
-                    <p className="text-[11px] text-rose-400 font-bold mt-1.5">
-                      {submitError}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700 mb-3">
-                  💡 100점을 초과하면 명예의 전당에 이름을 남길 수 있어요!
-                </div>
-              )}
 
               <button onClick={handleRestart} className="earthbee-btn-again">
                 <span>🔄 정원으로 다시 날아가기</span>

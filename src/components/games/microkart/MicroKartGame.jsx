@@ -20,8 +20,6 @@ import {
 } from './microKartConstants';
 import { renderTrack, getTrackConfig } from './microKartTrack';
 import MicroKartHowToPlayModal from './MicroKartHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
-import { haptics } from '../../../utils/haptics';
 import {
   Trophy, RotateCcw, Volume2, VolumeX, HelpCircle,
   Sparkles, Play, Users, Globe, Copy, Check, LogOut,
@@ -30,7 +28,7 @@ import {
 } from 'lucide-react';
 import './microkart.css';
 
-export default function MicroKartGame({ onScoreSubmitted }) {
+export default function MicroKartGame() {
   const canvasRef = useRef(null);
   const minimapCanvasRef = useRef(null);
   const logicRef = useRef(null);
@@ -79,11 +77,8 @@ export default function MicroKartGame({ onScoreSubmitted }) {
   const [p2pError, setP2pError] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Results & Leaderboard Submission State
+  // Results State
   const [gameResult, setGameResult] = useState(null);
-  const [playerNameInput, setPlayerNameInput] = useState('');
-  const [isSubmittingScore, setIsSubmittingScore] = useState(false);
-  const [isScoreSubmitted, setIsScoreSubmitted] = useState(false);
 
   // Keyboard Input State Tracking
   const keyStateRef = useRef({
@@ -235,7 +230,6 @@ export default function MicroKartGame({ onScoreSubmitted }) {
     logicRef.current = logic;
     lastTimeRef.current = performance.now();
     setGameState('PLAYING');
-    setIsScoreSubmitted(false);
   }, [playMode, difficulty, selectedSkin, p2pName, soloLevel, p2pSelectedTrackId]);
 
   // Handle Advancing to Next Stage in Solo Mode
@@ -588,34 +582,6 @@ export default function MicroKartGame({ onScoreSubmitted }) {
       if (animId) cancelAnimationFrame(animId);
     };
   }, [gameState]);
-
-  // Submit Score to Hall of Fame
-  // STRICT RULES:
-  // 1. score <= 100 is hidden/blocked
-  // 2. placeholder = '예: 홍길동'
-  // 3. onScoreSubmitted('microkart') opens leaderboard with microkart tab!
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!gameResult || gameResult.totalScore <= 100) return;
-    if (!playerNameInput.trim() || isSubmittingScore || isScoreSubmitted) return;
-
-    setIsSubmittingScore(true);
-    try {
-      await submitScoreToDB('microkart', playerNameInput.trim(), gameResult.totalScore);
-      setIsScoreSubmitted(true);
-      haptics.success();
-
-      if (onScoreSubmitted) {
-        setTimeout(() => {
-          onScoreSubmitted('microkart');
-        }, 400);
-      }
-    } catch (err) {
-      console.error('Failed to submit microkart score:', err);
-    } finally {
-      setIsSubmittingScore(false);
-    }
-  };
 
   const handleBackToLobby = () => {
     if (reqAnimRef.current) cancelAnimationFrame(reqAnimRef.current);
@@ -1074,14 +1040,14 @@ export default function MicroKartGame({ onScoreSubmitted }) {
                   className="microkart-btn-secondary"
                 >
                   <Award size={16} />
-                  여기서 종료하고 점수 등록
+                  여기서 종료하고 최종 점수 보기
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* RESULTS & HALL OF FAME MODAL */}
+        {/* RESULTS MODAL */}
         {gameState === 'GAME_OVER' && gameResult && (
           <div className="microkart-overlay">
             <div className="microkart-card" style={{ maxWidth: '460px' }}>
@@ -1132,41 +1098,6 @@ export default function MicroKartGame({ onScoreSubmitted }) {
                   <span>{gameResult.totalScore.toLocaleString()}점</span>
                 </div>
               </div>
-
-              {/* Hall of Fame Score Submission (STRICT RULES ENFORCED) */}
-              {/* Rule: score <= 100 is completely hidden */}
-              {gameResult.totalScore > 100 && (
-                <form onSubmit={handleSubmitScore} className="microkart-submit-form">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 800, color: '#F59E0B' }}>
-                    <Trophy size={16} />
-                    <span>우리학교 명예의 전당 점수 등록</span>
-                  </div>
-                  {isScoreSubmitted ? (
-                    <div style={{ color: '#10B981', fontSize: '0.82rem', fontWeight: 800, textAlign: 'center', padding: '6px' }}>
-                      ✅ 점수가 명예의 전당에 성공적으로 등록되었습니다!
-                    </div>
-                  ) : (
-                    <div className="microkart-input-group">
-                      <input
-                        type="text"
-                        value={playerNameInput}
-                        onChange={(e) => setPlayerNameInput(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        className="microkart-input"
-                        disabled={isSubmittingScore}
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmittingScore || !playerNameInput.trim()}
-                        className="microkart-submit-btn"
-                      >
-                        {isSubmittingScore ? '등록 중...' : '등록'}
-                      </button>
-                    </div>
-                  )}
-                </form>
-              )}
 
               {/* Action Buttons */}
               <div style={{ display: 'flex', gap: '8px' }}>

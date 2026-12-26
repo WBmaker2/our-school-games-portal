@@ -32,7 +32,7 @@ export default function OlympicsHowToPlayModal({ isOpen, onClose }) {
           <div className="olympics-howto-intro">
             <p className="text-xs text-amber-200 leading-relaxed font-bold">
               🔥 3개 종목의 점수를 합산하여 최종 올림픽 순위와 메달이 결정됩니다!<br />
-              최고 점수를 기록하여 우리학교 명예의 전당 1위에 도전하세요!
+              최고 점수에 도전하세요!
             </p>
           </div>
 

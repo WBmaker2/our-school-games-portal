@@ -510,16 +510,6 @@
   background: rgba(245, 158, 11, 0.15);
 }
 
-.pirate-score-form {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 /* How to play modal styling */
 .pirate-modal-backdrop {
   position: absolute;

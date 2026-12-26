@@ -8,7 +8,7 @@
 
 ```
 src/components/games/brickbreaker/
-├── BrickBreakerGame.jsx             # 메인 리액트 컴포넌트, 캔버스 마운트, 게임루프, 랭킹 등록
+├── BrickBreakerGame.jsx             # 메인 리액트 컴포넌트, 캔버스 마운트, 게임루프
 ├── BrickBreakerHowToPlayModal.jsx   # 게임 방법 및 4종 특수 블록 & 7종 파워업 아이템 도감 모달
 ├── brickBreakerPhysics.js          # 공-패들-벽돌 충돌 연산, 반사각 계산, 파티클 및 캡슐 아이템 물리
 ├── brickBreakerConstants.js        # 스테이지 맵 데이터(1~5단계), 블록 타입/색상, 파워업 정의
@@ -39,6 +39,3 @@ src/components/games/brickbreaker/
 5. **PC & 모바일 완전 대응**:
    - 마우스 이동 & 키보드(← / → / Space) 조작
    - 모바일 터치 드래그 & 온스크린 방향키 + 액션 버튼
-6. **우리학교 명예의 전당 연동**:
-   - 100점 초과 달성 시 점수 등록 입력창 노출 (힌트: `'예: 홍길동'`)
-   - 점수 등록 시 리더보드 모달의 `brickbreaker` 탭 자동 활성화

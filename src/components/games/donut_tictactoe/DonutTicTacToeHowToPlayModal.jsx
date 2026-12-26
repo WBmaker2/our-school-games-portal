@@ -72,11 +72,11 @@ export default function DonutTicTacToeHowToPlayModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Section 3: 명예의 전당 점수 시스템 */}
+          {/* Section 3: 점수 시스템 */}
           <div className="donut-howto-section">
             <div className="donut-howto-sec-title">
               <span className="donut-badge green">3</span>
-              <h3>점수 획득 & 랭킹 등록</h3>
+              <h3>점수 획득</h3>
             </div>
             <ul className="donut-score-rules-list">
               <li>
@@ -90,10 +90,6 @@ export default function DonutTicTacToeHowToPlayModal({ isOpen, onClose }) {
               <li>
                 <span className="rule-bullet">⚡</span>
                 <span><strong>속전속결 보너스:</strong> 남은 빈 칸이 많을 때 빠르게 이길수록 고득점!</span>
-              </li>
-              <li>
-                <span className="rule-bullet">🎖️</span>
-                <span><strong>100점 초과 시</strong> 우리학교 <strong>'명예의 전당'</strong>에 이름을 올릴 수 있습니다!</span>
               </li>
             </ul>
           </div>

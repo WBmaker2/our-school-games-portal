@@ -1,6 +1,6 @@
 import React from 'react';
 import { BRICK_TYPES, POWERUP_TYPES } from './brickBreakerConstants';
-import { X, Trophy, Sparkles, HelpCircle, Shield, Zap, Flame, Compass } from 'lucide-react';
+import { X, Sparkles, HelpCircle, Shield, Zap, Flame, Compass } from 'lucide-react';
 
 export default function BrickBreakerHowToPlayModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -137,20 +137,6 @@ export default function BrickBreakerHowToPlayModal({ isOpen, onClose }) {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Section 5: Honor of School Leaderboard */}
-          <div className="bb-guide-section">
-            <h3 className="bb-section-title">
-              <Trophy style={{ width: '16px', height: '16px', color: '#F59E0B' }} />
-              우리학교 명예의 전당 랭킹 등록
-            </h3>
-            <div className="bb-guide-box bb-highlight-box">
-              <p>
-                게임 종료 후 <strong>100점을 초과 달성</strong>하면 우리학교 실시간 명예의 전당에 본인의 이름을 남길 수 있습니다.
-                높은 콤보와 스테이지 클리어로 전교 1위에 도전해보세요!
-              </p>
             </div>
           </div>
         </div>

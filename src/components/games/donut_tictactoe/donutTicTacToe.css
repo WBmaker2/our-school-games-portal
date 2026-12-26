@@ -337,61 +337,6 @@
   gap: 6px;
 }
 
-/* 점수 등록 폼 (100점 초과 시에만 노출) */
-.donut-score-submit-box {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.donut-score-submit-form {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-}
-
-.donut-score-input {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  padding: 8px 12px;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  outline: none;
-}
-
-.donut-score-input:focus {
-  border-color: #f472b6;
-  background: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 0 10px rgba(244, 114, 182, 0.4);
-}
-
-.donut-score-submit-btn {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #0f172a;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.donut-score-submit-btn:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-}
-
 /* ========================================================
    설명 모달 (How to play)
    ======================================================== */

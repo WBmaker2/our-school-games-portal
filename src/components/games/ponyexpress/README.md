@@ -5,7 +5,7 @@
 ---
 
 ## 📁 디렉터리 구성
-- `PonyExpressGame.jsx` : 메인 리액트 게임 컴포넌트, 캔버스 생명주기 및 명예의 전당 연동
+- `PonyExpressGame.jsx` : 메인 리액트 게임 컴포넌트, 캔버스 생명주기
 - `PonyExpressHowToPlayModal.jsx` : 조작법 및 게임 규칙 팝업 모달
 - `ponyConstants.js` : 레인 좌표, 스테이지, 장애물/아이템 속성, 물리 파라미터
 - `ponyLogic.js` : 충돌 판정, 파티클 시스템, 패럴랙스 배경 및 2D 캔버스 벡터 렌더러
@@ -20,4 +20,3 @@
    - Stage 1: 서부 황무지 사막 (Desert Plains)
    - Stage 2: 붉은 협곡 & 강 (Canyon & River)
    - Stage 3: 설원 산맥 & 웨스턴 타운 (Snowy Peaks & Western Town)
-3. **명예의 전당 연동**: 100점 초과 획득 시 랭킹 등록 지원 (placeholder '예: 홍길동')

@@ -15,7 +15,7 @@ export default function BaseballHowToPlayModal({ isOpen, onClose }) {
             </div>
             <div>
               <h2 className="baseball-modal-title">우리학교 야구왕 플레이 가이드</h2>
-              <p className="baseball-modal-subtitle">홈런왕이 되어 우리학교 명예의 전당에 이름을 새겨보세요!</p>
+              <p className="baseball-modal-subtitle">타이밍을 맞춰 홈런왕에 도전해보세요!</p>
             </div>
           </div>
           <button className="baseball-modal-close-btn" onClick={onClose} title="가이드 닫기">
@@ -134,7 +134,7 @@ export default function BaseballHowToPlayModal({ isOpen, onClose }) {
           <div className="baseball-guide-section">
             <h3 className="baseball-guide-heading">
               <Flame style={{ width: '18px', height: '18px', color: '#F43F5E' }} />
-              <span>4. 고득점 꿀팁 & 명예의 전당 등록</span>
+              <span>4. 고득점 꿀팁</span>
             </h3>
             <div className="baseball-tips-box">
               <div className="tip-item">
@@ -152,10 +152,6 @@ export default function BaseballHowToPlayModal({ isOpen, onClose }) {
               <div className="tip-item">
                 <CheckCircle2 style={{ width: '16px', height: '16px', color: '#10B981', flexShrink: 0 }} />
                 <span><strong>3아웃 룰:</strong> 3번 아웃되면 경기가 종료됩니다. 신중하게 공의 궤적을 끝까지 보고 휘두르세요!</span>
-              </div>
-              <div className="tip-item">
-                <CheckCircle2 style={{ width: '16px', height: '16px', color: '#10B981', flexShrink: 0 }} />
-                <span><strong>명예의 전당 등록:</strong> 최종 점수가 <strong>100점을 초과</strong>하면 우리학교 실시간 랭킹에 이름을 남길 수 있습니다!</span>
               </div>
             </div>
           </div>

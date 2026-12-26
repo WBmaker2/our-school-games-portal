@@ -9,8 +9,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        leaderboard: resolve(__dirname, 'leaderboard.html')
+        main: resolve(__dirname, 'index.html')
       }
     }
   },

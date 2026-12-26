@@ -23,7 +23,6 @@ import {
   clampToPanArena,
   generateRandomItem
 } from './popcornLogic';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import PopcornHowToPlayModal from './PopcornHowToPlayModal';
 import { haptics } from '../../../utils/haptics';
 import './popcorn.css';
@@ -32,22 +31,17 @@ import {
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Shield,
   Heart,
   Zap,
   Sparkles,
   Trophy,
-  Flame,
   Award,
   Crown,
   Play,
-  Pause,
-  Send,
-  User,
-  CheckCircle2
+  User
 } from 'lucide-react';
 
-export default function PopcornGame({ onScoreSubmitted }) {
+export default function PopcornGame() {
   // Game Setup & Selection
   const [selectedClass, setSelectedClass] = useState(PLAYER_CLASSES.KNIGHT);
   const [gameState, setGameState] = useState('select'); // 'select' | 'playing' | 'paused' | 'gameover' | 'victory'
@@ -64,11 +58,6 @@ export default function PopcornGame({ onScoreSubmitted }) {
   const [skillCooldownRemaining, setSkillCooldownRemaining] = useState(0);
   const [isSkillActive, setIsSkillActive] = useState(false);
   const [bossInfo, setBossInfo] = useState({ active: false, name: '', hp: 100, maxHp: 100 });
-
-  // Leaderboard Submission
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Refs for Game Loop & Physics
   const canvasRef = useRef(null);
@@ -188,8 +177,6 @@ export default function PopcornGame({ onScoreSubmitted }) {
     setGrazeCount(0);
     setSkillCooldownRemaining(0);
     setIsSkillActive(false);
-    setSubmitSuccess(false);
-    setPlayerName('');
 
     playerRef.current = {
       x: PAN_CENTER_X,
@@ -689,25 +676,6 @@ export default function PopcornGame({ onScoreSubmitted }) {
     };
   }, [gameState, selectedClass, stageIndex, maxHp]);
 
-  // Handle Score Submission for Hall of Fame
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || score <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('popcorn', playerName.trim(), score);
-      setIsSubmitting(false);
-      setSubmitSuccess(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit popcorn score:', err);
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="popcorn-container">
       {/* Top Toolbar & Header */}
@@ -897,43 +865,6 @@ export default function PopcornGame({ onScoreSubmitted }) {
                   <span className="text-sky-300">{grazeCount}회</span>
                 </div>
               </div>
-
-              {/* Hall of Fame Score Submission Form (Only if score > 100 as per rule!) */}
-              {score > 100 && (
-                <div className="popcorn-leaderboard-form">
-                  <div className="popcorn-form-title">
-                    <Sparkles style={{ width: '15px', height: '15px' }} />
-                    <span>명예의 전당 등록 (최종 점수: {score.toLocaleString()}점)</span>
-                  </div>
-
-                  {submitSuccess ? (
-                    <div className="popcorn-success-msg">
-                      <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                      <span>명예의 전당에 성공적으로 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="popcorn-form-row">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        required
-                        className="popcorn-name-input"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="popcorn-submit-btn"
-                      >
-                        <Send style={{ width: '14px', height: '14px' }} />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </form>
-                  )}
-                </div>
-              )}
 
               {/* Action Buttons */}
               <div className="popcorn-res-actions">

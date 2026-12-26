@@ -19,10 +19,8 @@ import { halfMoonAudio } from './halfmoonAudio';
 import HalfMoonBoard from './HalfMoonBoard';
 import HalfMoonHand from './HalfMoonHand';
 import HalfMoonHowToPlayModal from './HalfMoonHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
-  Trophy,
   Volume2,
   VolumeX,
   RotateCcw,
@@ -30,7 +28,6 @@ import {
   HelpCircle,
   Award,
   Sparkles,
-  Send,
   Moon,
   Bot,
   Zap,
@@ -40,7 +37,7 @@ import {
 } from 'lucide-react';
 import './halfmoon.css';
 
-export default function HalfMoonGame({ onScoreSubmitted }) {
+export default function HalfMoonGame() {
   // Game Flow States
   const [gameState, setGameState] = useState(GAME_STATES.INTRO);
   const [currentStageIndex, setCurrentStageIndex] = useState(0);
@@ -60,11 +57,6 @@ export default function HalfMoonGame({ onScoreSubmitted }) {
   const [aiHand, setAiHand] = useState([]);
   const [selectedCard, setSelectedCard] = useState(null);
   const [lastMoveSlot, setLastMoveSlot] = useState(null);
-
-  // Leaderboard Registration States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const currentStageConfig = STAGES[currentStageIndex] || STAGES[0];
 
@@ -102,8 +94,6 @@ export default function HalfMoonGame({ onScoreSubmitted }) {
 
     if (stageIdx === 0 && keepTotalScore === 0) {
       setTotalGameScore(0);
-      setIsSubmitted(false);
-      setPlayerName('');
     }
   }, []);
 
@@ -279,28 +269,6 @@ export default function HalfMoonGame({ onScoreSubmitted }) {
       halfMoonAudio.playGameOver();
       haptics.error();
       setGameState(GAME_STATES.GAME_OVER);
-    }
-  };
-
-  // Leaderboard Score Submit
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || totalGameScore <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('halfmoon', playerName.trim(), totalGameScore);
-      setIsSubmitted(true);
-      haptics.success();
-      if (onScoreSubmitted) {
-        setTimeout(() => {
-          onScoreSubmitted();
-        }, 600);
-      }
-    } catch (err) {
-      console.error('Score submit error:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -497,48 +465,6 @@ export default function HalfMoonGame({ onScoreSubmitted }) {
                 </strong>
               </div>
 
-              {/* 100점 이하 점수 등록 차단 규칙 (score <= 100) */}
-              {totalGameScore > 100 ? (
-                <div className="halfmoon-hall-box">
-                  <div className="halfmoon-hall-title">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>명예의 전당 랭킹 등록</span>
-                  </div>
-
-                  {isSubmitted ? (
-                    <div className="halfmoon-hall-success-pill">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
-                      <span>성공적으로 랭킹에 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="halfmoon-hall-form-row">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        required
-                        disabled={isSubmitting}
-                        className="halfmoon-hall-input"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="halfmoon-hall-btn-submit"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 font-medium mb-3">
-                  100점 초과 달성 시 명예의 전당 랭킹에 기록할 수 있습니다.
-                </p>
-              )}
-
               <button
                 onClick={() => initStage(0, 0)}
                 className="halfmoon-btn-secondary mt-3"
@@ -566,48 +492,6 @@ export default function HalfMoonGame({ onScoreSubmitted }) {
                   {totalGameScore.toLocaleString()}점
                 </strong>
               </div>
-
-              {/* 100점 초과 달성 시 명예의 전당 등록 가능 */}
-              {totalGameScore > 100 ? (
-                <div className="halfmoon-hall-box">
-                  <div className="halfmoon-hall-title">
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    <span>명예의 전당 랭킹 등록</span>
-                  </div>
-
-                  {isSubmitted ? (
-                    <div className="halfmoon-hall-success-pill">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
-                      <span>성공적으로 랭킹에 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="halfmoon-hall-form-row">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        required
-                        disabled={isSubmitting}
-                        className="halfmoon-hall-input"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="halfmoon-hall-btn-submit"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 font-medium mb-3">
-                  100점 초과 달성 시 명예의 전당 랭킹에 기록할 수 있습니다.
-                </p>
-              )}
 
               <button
                 onClick={() => initStage(0, 0)}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { FRUITS } from './fruitMergeConstants';
-import { X, Sparkles, HelpCircle, Trophy, Lightbulb, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Sparkles, HelpCircle, Trophy, Lightbulb, Zap, ArrowRight } from 'lucide-react';
 
 export default function FruitMergeHowToPlayModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -107,16 +107,6 @@ export default function FruitMergeHowToPlayModal({ isOpen, onClose }) {
                 <li>• <strong>연쇄 콤보 노리기</strong>: 연속 합체 시 콤보 배수 점수 획득</li>
                 <li>• <strong>데드라인 주의</strong>: 상단 빨간선을 3초 이상 넘치면 게임오버!</li>
               </ul>
-            </div>
-          </div>
-
-          {/* 4. Honor System Notice */}
-          <div className="bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span className="text-xs text-slate-300">
-                <strong className="text-amber-300">100점 초과 달성 시</strong> 우리학교 명예의 전당에 이름을 등록할 수 있습니다!
-              </span>
             </div>
           </div>
         </div>

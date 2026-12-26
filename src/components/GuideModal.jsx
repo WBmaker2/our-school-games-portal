@@ -3,7 +3,6 @@ import {
   HelpCircle, 
   X, 
   Smartphone, 
-  Trophy, 
   Gamepad2, 
   Sparkles, 
   Volume2, 
@@ -88,24 +87,6 @@ export default function GuideModal({ isOpen, onClose }) {
 
           {/* Guide Sections Grid */}
           <div className="grid grid-cols-1 gap-3 mt-1">
-            {/* Section 1: Leaderboard & Hall of Fame */}
-            <div className="guide-section-card">
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
-                  <Trophy className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-black text-amber-300 mb-1 flex items-center gap-1.5">
-                    <span>🏆 실시간 명예의 전당 랭킹 등록</span>
-                  </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    게임을 플레이하여 <strong>100점을 초과 달성</strong>하면 게임 종료 시 랭킹 등록 폼이 나타납니다.
-                    이름(예: 홍길동 또는 개성 있는 닉네임)을 입력하고 등록 버튼을 누르면 <strong>우리 학교 실시간 랭킹</strong>에 바로 기록됩니다!
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {/* Section 2: Controls for PC & Mobile */}
             <div className="guide-section-card">
               <div className="flex items-start gap-3">

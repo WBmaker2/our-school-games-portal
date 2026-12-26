@@ -15,7 +15,7 @@
   * **역기구학 꼬리 물리**: 뱀 형태의 자연스러운 체인 추적 및 원-선분 인터셉트 꼬리 끊기(Steal) 판정
   * **FSM 기반 7마리 스마트 AI**: `SEARCH`(영혼 탐색), `RETURN`(기지 복귀), `HUNT_STEAL`(꼬리 기습 공격), `FLEE`(위험 도주)
 * **`ghoulDuelAudio.js`**: Web Audio API 무손실 절차적 사운드 신디사이저 (영혼 획득, 꼬리 절단, 기지 득점 화음, 카운트다운, 빅토리 팡파르)
-* **`GhoulDuelGame.jsx`**: React UI 레이어, 실시간 팀 점수 게이지 바, 모바일 가상 조이스틱, 명예의 전당 연동 (`score > 100`)
+* **`GhoulDuelGame.jsx`**: React UI 레이어, 실시간 팀 점수 게이지 바, 모바일 가상 조이스틱
 
 ---
 

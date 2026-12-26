@@ -118,7 +118,7 @@ export default function BubbleTeaHowToPlayModal({ isOpen, onClose }) {
           </ul>
         </div>
 
-        {/* Section 3: Scoring & Leaderboard Tips */}
+        {/* Section 3: Scoring Tips */}
         <div style={{
           backgroundColor: 'rgba(15, 23, 42, 0.8)',
           border: '1.5px solid rgba(244, 63, 94, 0.3)',
@@ -130,13 +130,13 @@ export default function BubbleTeaHowToPlayModal({ isOpen, onClose }) {
         }}>
           <h3 style={{ fontSize: '14px', fontWeight: 900, color: '#FDA4AF', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Trophy className="w-4 h-4 text-amber-400" />
-            별점 및 명예의 전당 등록 팁
+            별점 및 고득점 팁
           </h3>
           <div style={{ fontSize: '12px', color: '#E2E8F0', lineHeight: '1.6' }}>
             <div>⭐️ <strong>PERFECT (별 3개)</strong>: 정량선에 완벽히 맞추면 +150점 & 콤보 보너스!</div>
             <div>⭐️ <strong>연속 콤보(COMBO)</strong>: 연속으로 퍼펙트를 달성하면 점수가 배수로 증가합니다.</div>
             <div style={{ color: '#FBBF24', marginTop: '4px', fontWeight: 700 }}>
-              🏆 총 6명의 동물 손님을 만족시키고 <strong>100점 초과</strong>를 달성하면 우리학교 명예의 전당에 이름을 올릴 수 있습니다!
+              🏆 총 6명의 동물 손님을 모두 만족시키고 최고 점수에 도전해보세요!
             </div>
           </div>
         </div>

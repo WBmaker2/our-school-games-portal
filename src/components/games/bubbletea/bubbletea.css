@@ -251,53 +251,6 @@
 }
 
 /* Hall of Fame Submission Form */
-.bubbletea-ranking-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1.5px solid rgba(245, 158, 11, 0.4);
-  padding: 14px;
-  border-radius: 16px;
-}
-
-.bubbletea-input-row {
-  display: flex;
-  gap: 8px;
-}
-
-.bubbletea-name-input {
-  flex: 1;
-  padding: 10px 14px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #FFFFFF;
-  background: #0F172A;
-  border: 1.5px solid #F59E0B;
-  border-radius: 10px;
-  outline: none;
-}
-
-.bubbletea-name-input::placeholder {
-  color: #64748B;
-}
-
-.bubbletea-btn-submit {
-  padding: 10px 16px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #78350F;
-  background: linear-gradient(135deg, #FDE047, #F59E0B);
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: transform 0.1s ease;
-  white-space: nowrap;
-}
-
-.bubbletea-btn-submit:hover {
-  transform: translateY(-1px);
-}
 
 .bubbletea-btn-again {
   padding: 12px;

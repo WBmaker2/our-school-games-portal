@@ -4,15 +4,14 @@ import { GestureRecognizer } from './magicRecognizer';
 import { magicAudio } from './magicAudio';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, PLAYER_MAX_HP } from './magicConstants';
 import MagicCatHowToPlayModal from './MagicCatHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Trophy, RotateCcw, Volume2, VolumeX, HelpCircle,
-  Heart, Sparkles, Wand2, Flame, Award, CheckCircle2, User, Send
+  Heart, Sparkles, Wand2, Flame
 } from 'lucide-react';
 import './magic.css';
 
-export default function MagicCatGame({ onScoreSubmitted }) {
+export default function MagicCatGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqAnimRef = useRef(null);
@@ -26,11 +25,6 @@ export default function MagicCatGame({ onScoreSubmitted }) {
   const [isMuted, setIsMuted] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [stageAnnouncement, setStageAnnouncement] = useState(null);
-
-  // Leaderboard submission states
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const isDrawingRef = useRef(false);
   const strokePointsRef = useRef([]);
@@ -128,8 +122,6 @@ export default function MagicCatGame({ onScoreSubmitted }) {
       setStageIndex(0);
       setScore(0);
       setCombo(0);
-      setIsSubmitted(false);
-      setPlayerName('');
       setStageAnnouncement(logicRef.current.currentStage.title);
       setTimeout(() => {
         setStageAnnouncement(null);
@@ -193,25 +185,6 @@ export default function MagicCatGame({ onScoreSubmitted }) {
     strokePointsRef.current = [];
     if (logicRef.current) {
       logicRef.current.currentStroke = [];
-    }
-  };
-
-  // Leaderboard Score Submission
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted || score <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('magic', playerName.trim(), score);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -371,46 +344,6 @@ export default function MagicCatGame({ onScoreSubmitted }) {
                   </span>
                 </div>
               </div>
-
-              {/* Designed Leaderboard Submission Box (Only if score > 100) */}
-              {score > 100 && (
-                <div className="magic-leaderboard-box">
-                  <div className="magic-leaderboard-header">
-                    <Award className="w-4 h-4 text-amber-400" />
-                    <span>우리학교 명예의 전당 점수 등록</span>
-                  </div>
-
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="magic-input-form">
-                      <div className="magic-input-wrapper">
-                        <User className="magic-input-icon" />
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          required
-                          className="magic-input-field"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="magic-submit-btn"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSubmitting ? '등록 중...' : '랭킹 등록'}</span>
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="magic-submitted-banner">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <span>명예의 전당 등록이 완료되었습니다!</span>
-                    </div>
-                  )}
-                </div>
-              )}
 
               {/* Restart Button */}
               <button onClick={handleRestart} className="magic-btn-primary magic-btn-restart w-full">

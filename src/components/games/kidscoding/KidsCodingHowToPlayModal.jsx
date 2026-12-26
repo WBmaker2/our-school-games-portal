@@ -1,6 +1,6 @@
 import React from 'react';
 import { BLOCK_INFO, BLOCK_TYPE } from './kidsCodingConstants';
-import { X, Trophy, Sparkles, HelpCircle, Compass, Zap, Repeat, ArrowRight, Star } from 'lucide-react';
+import { X, Sparkles, HelpCircle, Compass, Zap, Repeat, ArrowRight, Star } from 'lucide-react';
 
 export default function KidsCodingHowToPlayModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -97,20 +97,6 @@ export default function KidsCodingHowToPlayModal({ isOpen, onClose }) {
                   <strong>단계별 디버깅:</strong> 어디서 잘못되었는지 헷갈릴 때는 <strong>한 단계씩 실행(⏭️)</strong> 버튼을 눌러 토끼의 움직임을 천천히 확인하세요!
                 </li>
               </ul>
-            </div>
-          </div>
-
-          {/* Section 4: Hall of Fame */}
-          <div className="kc-guide-section">
-            <h3 className="kc-section-title">
-              <Trophy style={{ width: '16px', height: '16px', color: '#34D399' }} />
-              우리학교 명예의 전당 점수 등록
-            </h3>
-            <div className="kc-guide-box">
-              <p>
-                모든 스테이지를 통과하거나 게임 종료 시 획득 점수가 <strong>100점을 초과</strong>하면,
-                이름을 입력하여 실시간 우리학교 랭킹에 자랑스럽게 이름을 올릴 수 있습니다!
-              </p>
             </div>
           </div>
         </div>

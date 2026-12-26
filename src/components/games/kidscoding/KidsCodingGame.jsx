@@ -15,7 +15,6 @@ import {
 } from './kidsCodingEngine';
 import { kidsCodingAudio } from './kidsCodingAudio';
 import KidsCodingHowToPlayModal from './KidsCodingHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
@@ -37,7 +36,7 @@ import {
 } from 'lucide-react';
 import './kidscoding.css';
 
-export default function KidsCodingGame({ onScoreSubmitted }) {
+export default function KidsCodingGame() {
   // Game & Stage Session
   const [stageIndex, setStageIndex] = useState(0);
   const currentStage = STAGES[stageIndex] || STAGES[0];
@@ -68,11 +67,6 @@ export default function KidsCodingGame({ onScoreSubmitted }) {
   const [instructions, setInstructions] = useState([]);
   const [instructionPointer, setInstructionPointer] = useState(0);
   const [rabbitJumping, setRabbitJumping] = useState(false);
-
-  // Leaderboard Submission States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   // Execution Timer Ref
   const runTimerRef = useRef(null);
@@ -378,27 +372,6 @@ export default function KidsCodingGame({ onScoreSubmitted }) {
     haptics.medium();
     if (stageIndex < STAGES.length - 1) {
       setStageIndex(prev => prev + 1);
-    }
-  };
-
-  // Leaderboard Form Submit (Rule Compliant: placeholder '예: 홍길동', > 100 pts)
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || hasSubmitted || score <= 100) return;
-
-    setIsSubmitting(true);
-    haptics.medium();
-
-    try {
-      await submitScoreToDB('kidscoding', playerName.trim(), score);
-      setHasSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -1035,45 +1008,6 @@ export default function KidsCodingGame({ onScoreSubmitted }) {
                 <span>내 최종 코드 & 맵 둘러보기</span>
               </button>
             </div>
-
-            {/* Hall of Fame Submission Form (GEMINI.md Rule: score > 100) */}
-            {score > 100 && (
-              <div className="kc-leaderboard-form">
-                <div className="kc-leaderboard-title">
-                  <Trophy size={15} />
-                  <span>우리학교 명예의 전당 등록</span>
-                </div>
-                {hasSubmitted ? (
-                  <div style={{ color: '#10B981', fontSize: '0.82rem', fontWeight: 800, marginTop: '8px' }}>
-                    ✅ 명예의 전당에 점수가 성공적으로 등록되었습니다!
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmitScore}>
-                    <p style={{ fontSize: '0.72rem', color: '#94A3B8', margin: '0 0 6px 0' }}>
-                      이름을 입력하고 학교 친구들과 순위를 겨뤄보세요!
-                    </p>
-                    <div className="kc-input-row">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={10}
-                        className="kc-input"
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        disabled={!playerName.trim() || isSubmitting}
-                        className="kc-submit-btn"
-                      >
-                        {isSubmitting ? '등록 중...' : '랭킹 등록'}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            )}
 
             <div style={{ marginTop: '16px' }}>
               <button

@@ -8,7 +8,7 @@
 
 ```
 src/components/games/skyjumper/
-├── SkyJumperGame.jsx              # 메인 리액트 컴포넌트, 캔버스 마운트, 게임 루프, HUD, 점수 등록, 모바일 컨트롤러
+├── SkyJumperGame.jsx              # 메인 리액트 컴포넌트, 캔버스 마운트, 게임 루프, HUD, 모바일 컨트롤러
 ├── SkyJumperHowToPlayModal.jsx    # 게임 방법 및 6종 발판, 5종 아이템, 몬스터/장애물 도감 모달
 ├── skyJumperPhysics.js           # 2D 물리 엔진, 절차적 발판/아이템/몬스터 생성, 충돌 판정, 고도 테마 캔버스 렌더러
 ├── skyJumperConstants.js         # 캔버스 규격(480x720), 물리 파라미터, 발판/아이템/몬스터/고도 테마 설정
@@ -53,8 +53,3 @@ src/components/games/skyjumper/
 - **10,000m 이상**: 광활한 우주 은하수 (Deep Space) & 유성(별똥별)
 
 ---
-
-## 🏆 우리학교 명예의 전당 연동
-- 점수 100점 초과 달성 시에만 등록 폼 노출 (`score > 100`)
-- 힌트 텍스트: `placeholder="예: 홍길동"`
-- 점수 등록 성공 시 리더보드 모달의 `skyjumper` 탭 자동 선택

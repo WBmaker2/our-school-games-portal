@@ -6,8 +6,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Trophy,
-  CheckCircle2,
 } from 'lucide-react';
 
 import {
@@ -23,7 +21,6 @@ import {
 } from './tetrisConstants';
 import { tetrisSound } from './tetrisSound';
 import TetrisHowToPlayModal from './TetrisHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import './tetris.css';
 
@@ -157,7 +154,7 @@ function drawPreview(canvas, piece) {
 // Main TetrisGame Component
 // -----------------------------------------------------------------------------
 
-export default function TetrisGame({ onScoreSubmitted }) {
+export default function TetrisGame() {
   // Game state
   const [gameState, setGameState] = useState('ready'); // 'ready', 'playing', 'paused', 'gameover'
   const [score, setScore] = useState(0);
@@ -170,11 +167,6 @@ export default function TetrisGame({ onScoreSubmitted }) {
   const [nextPiece, setNextPiece] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Leaderboard Form State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Canvas Refs
   const canvasRef = useRef(null);
@@ -673,10 +665,6 @@ export default function TetrisGame({ onScoreSubmitted }) {
     flashesRef.current = [];
     floatingTextsRef.current = [];
 
-    setPlayerName('');
-    setIsSubmitting(false);
-    setIsSubmitted(false);
-
     gameStateRef.current = 'playing';
     setGameState('playing');
 
@@ -799,26 +787,6 @@ export default function TetrisGame({ onScoreSubmitted }) {
       tetrisSound.stopTheme();
     };
   }, []);
-
-  // ---------------------------------------------------------------------------
-  // Leaderboard Score Submission Handler
-  // ---------------------------------------------------------------------------
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || score <= 100) return;
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('tetris', playerName.trim(), score);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted('tetris');
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <div className="tetris-container">
@@ -990,59 +958,6 @@ export default function TetrisGame({ onScoreSubmitted }) {
                       <span className="tetris-pill-value">{maxCombo}회</span>
                     </div>
                   </div>
-
-                  {/* 100점 이하 점수 등록 차단 원칙 (CRITICAL) */}
-                  {score <= 100 ? (
-                    <div
-                      className="tetris-hof-form"
-                      style={{
-                        background: 'rgba(239, 68, 68, 0.12)',
-                        borderColor: 'rgba(239, 68, 68, 0.4)',
-                        color: '#FCA5A5',
-                        padding: '12px 14px',
-                        fontSize: '12px',
-                        lineHeight: 1.5,
-                        textAlign: 'center',
-                      }}
-                    >
-                      ⚠️ 명예의 전당 등록은 100점 초과 달성 시에만 가능합니다. (현재: {score}점)
-                    </div>
-                  ) : isSubmitted ? (
-                    <div className="tetris-hof-success">
-                      <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                      <span>명예의 전당에 성공적으로 등록되었습니다! 🏆</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="tetris-hof-form">
-                      <div className="tetris-hof-title">
-                        <Trophy style={{ width: '14px', height: '14px' }} />
-                        <span>우리학교 명예의 전당 등록</span>
-                      </div>
-                      <div className="tetris-hof-input-group">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          disabled={isSubmitting || isSubmitted}
-                          required
-                          className="tetris-hof-input"
-                          autoFocus
-                        />
-                        <button
-                          type="submit"
-                          disabled={isSubmitting || isSubmitted || !playerName.trim()}
-                          className="tetris-hof-btn"
-                        >
-                          {isSubmitting ? '등록 중...' : '등록하기 🏆'}
-                        </button>
-                      </div>
-                      <p className="tetris-hof-notice">
-                        이름(또는 닉네임)을 입력하고 실시간 랭킹에 도전하세요!
-                      </p>
-                    </form>
-                  )}
 
                   {/* Restart Button */}
                   <button

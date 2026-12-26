@@ -219,36 +219,6 @@
   color: #FEF08A;
 }
 
-/* Leaderboard Submit Form in Result */
-.pony-submit-form {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1.5px solid rgba(245, 158, 11, 0.4);
-  width: 100%;
-}
-
-.pony-submit-input-group {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.pony-submit-input {
-  flex: 1;
-  background: #0F172A;
-  border: 2px solid #F59E0B;
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: #FFFFFF;
-  font-size: 14px;
-  outline: none;
-}
-
-.pony-submit-input:focus {
-  border-color: #FEF08A;
-  box-shadow: 0 0 8px rgba(254, 240, 138, 0.4);
-}
-
 /* Controls Guide & Virtual Buttons (Mobile Friendly) */
 .pony-controls-bar {
   display: flex;

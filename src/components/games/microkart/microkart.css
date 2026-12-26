@@ -483,20 +483,6 @@
 }
 
 /* Hall of Fame Submission Form */
-.microkart-submit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.microkart-input-group {
-  display: flex;
-  gap: 8px;
-}
 
 .microkart-input {
   flex: 1;
@@ -511,22 +497,6 @@
 
 .microkart-input:focus {
   border-color: #F59E0B;
-}
-
-.microkart-submit-btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  background: #10B981;
-  color: #FFFFFF;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.microkart-submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* Compact Text-Only Track Selector */

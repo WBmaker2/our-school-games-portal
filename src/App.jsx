@@ -1,17 +1,15 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import GameCard from './components/GameCard';
-import LeaderboardModal from './components/LeaderboardModal';
 import ChangelogModal from './components/ChangelogModal';
 import GuideModal from './components/GuideModal';
 import RulesNoticeModal from './components/RulesNoticeModal';
 import GameErrorBoundary from './components/GameErrorBoundary';
 import { PLAYABLE_GAMES, COMING_SOON_GAMES, CATEGORY_DEFINITIONS } from './data/gamesData';
 import { getLatestVersion } from './data/changelogData';
-import { getAllLeaderboardsFromDB } from './utils/leaderboardApi';
 import { getRankedPlayableGames } from './utils/rankingAlgorithm';
 import { soundFx } from './utils/audio';
 import { haptics } from './utils/haptics';
-import { Trophy, X, Lock, Gamepad2, Dices, Heart, Crown, History, HelpCircle, Smartphone, RotateCcw, ShieldCheck, Search, Volume2, VolumeX } from 'lucide-react';
+import { X, Lock, Gamepad2, Dices, Heart, Crown, History, HelpCircle, Smartphone, RotateCcw, ShieldCheck, Search, Volume2, VolumeX } from 'lucide-react';
 
 const GAME_COMPONENTS = {
   pacman: lazy(() => import('./components/games/pacman/PacManGame')),
@@ -63,11 +61,9 @@ export default function App() {
       return true;
     }
   });
-  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isGameOrientationDismissed, setIsGameOrientationDismissed] = useState(false);
-  const [leaderboardTab, setLeaderboardTab] = useState('pacman');
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [isMuted, setIsMuted] = useState(() => soundFx.muted);
@@ -89,33 +85,6 @@ export default function App() {
       return {};
     }
   });
-
-  // Top Champions Data & Activity Count for Playable Games
-  const [topScores, setTopScores] = useState({});
-  const [leaderboardCounts, setLeaderboardCounts] = useState({});
-
-  useEffect(() => {
-    // Fetch top scores and activity counts directly from Cloud DB in a single batch request
-    async function fetchTopScores() {
-      const topResults = {};
-      const countResults = {};
-      try {
-        const allLeaderboards = await getAllLeaderboardsFromDB();
-        for (const game of PLAYABLE_GAMES) {
-          const list = allLeaderboards[game.id];
-          if (list && list.length > 0) {
-            topResults[game.id] = list[0];
-            countResults[game.id] = list.length;
-          }
-        }
-      } catch (e) {
-        console.warn('[App] Batch leaderboard fetch error:', e);
-      }
-      setTopScores(topResults);
-      setLeaderboardCounts(countResults);
-    }
-    fetchTopScores();
-  }, [isLeaderboardOpen]);
 
   // Lock body scroll when a game modal is active
   useEffect(() => {
@@ -150,15 +119,13 @@ export default function App() {
     setActiveGame(gameId);
   };
 
-  // 🚀 [추천 1: 실시간 랭킹 등록 활성도] + [추천 3: 신작 부스트] 하이브리드 인기 순위 계산
+  // 🚀 신작 부스트 + 이 기기의 플레이 횟수·즐겨찾기 기반 인기 순위 계산
   const rankedPlayableGames = useMemo(() => {
     return getRankedPlayableGames(PLAYABLE_GAMES, {
-      leaderboardCounts,
-      topScores,
       playCounts,
       favorites,
     });
-  }, [leaderboardCounts, topScores, playCounts, favorites]);
+  }, [playCounts, favorites]);
 
   // Lucky Random Game Picker (🎲)
   const handleRandomPlay = () => {
@@ -208,11 +175,6 @@ export default function App() {
     try { haptics.light(); } catch (e) {}
   };
 
-  const openInPageLeaderboardModal = (gameKey = 'pacman') => {
-    setLeaderboardTab(gameKey);
-    setIsLeaderboardOpen(true);
-  };
-
   // Random / Auto-cycling Featured Game Algorithm for Hero Banner
   const [featuredGameIndex, setFeaturedGameIndex] = useState(() =>
     Math.floor(Math.random() * PLAYABLE_GAMES.length)
@@ -226,18 +188,15 @@ export default function App() {
   }, []);
 
   const featuredGame = PLAYABLE_GAMES[featuredGameIndex] || PLAYABLE_GAMES[0];
-  const featuredChampion = topScores[featuredGame.id] || { name: '우리 학교 학생', score: 0 };
-  const featuredScoreUnit = featuredGame.scoreUnit || (featuredGame.id === 'dino' ? 'm' : '점');
-
   const getChallengeBtnText = (game) => {
-    if (game.id === 'pacman') return '🔥 팩맨 챔피언에 도전하기';
-    if (game.id === 'dino') return '🔥 공룡 달리기 챔피언에 도전하기';
-    if (game.id === 'snake') return '🔥 스네이크 챔피언에 도전하기';
-    if (game.id === 'solitaire') return '🔥 솔리테어 챔피언에 도전하기';
-    if (game.id === 'minesweeper') return '🔥 지뢰찾기 챔피언에 도전하기';
-    if (game.id === 'baseball') return '🔥 야구왕 챔피언에 도전하기';
-    if (game.id === 'tetris') return '🔥 테트리스 챔피언에 도전하기';
-    return `🔥 ${game.title.replace('우리학교 ', '').replace('우리 학교 ', '').replace('도촌 ', '')} 챔피언에 도전하기`;
+    if (game.id === 'pacman') return '🔥 팩맨 도전하기';
+    if (game.id === 'dino') return '🔥 공룡 달리기 도전하기';
+    if (game.id === 'snake') return '🔥 스네이크 도전하기';
+    if (game.id === 'solitaire') return '🔥 솔리테어 도전하기';
+    if (game.id === 'minesweeper') return '🔥 지뢰찾기 도전하기';
+    if (game.id === 'baseball') return '🔥 야구왕 도전하기';
+    if (game.id === 'tetris') return '🔥 테트리스 도전하기';
+    return `🔥 ${game.title.replace('우리학교 ', '').replace('우리 학교 ', '').replace('도촌 ', '')} 도전하기`;
   };
 
   return (
@@ -258,7 +217,7 @@ export default function App() {
           </p>
         </div>
 
-        {/* Quick Action Button Toolbar: Random Game, School Leaderboard, Update History, Guide, Rules & Sound Mute */}
+        {/* Quick Action Button Toolbar: Random Game, Update History, Guide, Rules & Sound Mute */}
         <div className="portal-search-row">
           <div className="portal-header-btn-row">
             {/* 🎲 Lucky Random Pick Button */}
@@ -271,17 +230,7 @@ export default function App() {
               <span>랜덤 게임</span>
             </button>
 
-            {/* 🏆 School Ranking Button */}
-            <button
-              onClick={() => openInPageLeaderboardModal(featuredGame.id)}
-              className="btn-gold shadow-md flex items-center gap-1.5"
-              title="학교 랭킹 팝업 열기"
-            >
-              <Trophy className="w-3.5 h-3.5 text-slate-950" />
-              <span>학교 랭킹</span>
-            </button>
-
-            {/* 📜 Update History Button (Placed next to School Ranking) */}
+            {/* 📜 Update History Button */}
             <button
               onClick={() => setIsChangelogOpen(true)}
               className="btn-changelog shadow-md flex items-center gap-1.5"
@@ -333,7 +282,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* 2. Interactive Hero Hall of Fame Showcase Banner with Random/Auto-cycling Champions */}
+      {/* 2. Hero Banner with Random/Auto-cycling Featured Games */}
       <section className="portal-hero-section">
         <div className="portal-hero-banner">
           <div className="portal-hero-content">
@@ -343,13 +292,10 @@ export default function App() {
               </div>
               <div className="portal-hero-champion-info">
                 <span className="portal-hero-champion-title">
-                  👑 {featuredGame.title} 1위 챔피언&nbsp;&nbsp;
+                  ⭐ 추천 게임&nbsp;&nbsp;
                 </span>
                 <span className="portal-hero-champion-name">
-                  {featuredChampion.name || '우리 학교 학생'}
-                  <strong className="portal-hero-champion-score">
-                    ({featuredChampion.score ? featuredChampion.score.toLocaleString() : 0}{featuredScoreUnit})
-                  </strong>
+                  {featuredGame.title}
                 </span>
               </div>
             </div>
@@ -360,12 +306,6 @@ export default function App() {
                 className="btn-hero-play"
               >
                 <span>{getChallengeBtnText(featuredGame)}</span>
-              </button>
-              <button
-                onClick={() => openInPageLeaderboardModal(featuredGame.id)}
-                className="btn-hero-ranking"
-              >
-                <span>🏆 {featuredGame.title} 랭킹 보기</span>
               </button>
             </div>
           </div>
@@ -499,7 +439,7 @@ export default function App() {
                 </h2>
               </div>
               <p className="text-[11px] text-slate-300 font-semibold">
-                클릭 시 게임이 바로 시작되며 점수가 실시간 학교 랭킹에 기록됩니다!
+                클릭 시 게임이 바로 시작됩니다!
               </p>
             </div>
 
@@ -516,7 +456,6 @@ export default function App() {
                   badgeText={game.badgeText}
                   isFavorite={favorites.includes(game.id)}
                   onToggleFavorite={toggleFavorite}
-                  topScore={topScores[game.id]}
                   onPlay={() => handlePlayGame(game.id)}
                 />
               ))}
@@ -670,9 +609,7 @@ export default function App() {
                     const SelectedGameComponent = GAME_COMPONENTS[activeGame];
                     if (!SelectedGameComponent) return null;
                     return (
-                      <SelectedGameComponent
-                        onScoreSubmitted={() => openInPageLeaderboardModal(activeGame)}
-                      />
+                      <SelectedGameComponent />
                     );
                   })()}
                 </Suspense>
@@ -681,13 +618,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      {/* 6. Pure HTML/CSS In-Page Overlay Modal for School Leaderboard */}
-      <LeaderboardModal
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        activeTab={leaderboardTab}
-      />
 
       {/* 7. Pure HTML/CSS In-Page Overlay Modal for Changelog Release Notes */}
       <ChangelogModal

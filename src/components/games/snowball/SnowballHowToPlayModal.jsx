@@ -1,7 +1,7 @@
 // Our School Games Portal - Snowball Survival How To Play Modal Guide
 
 import React from 'react';
-import { X, Sparkles, Trophy, ShieldAlert, Zap, Compass } from 'lucide-react';
+import { X, Sparkles, Trophy, Zap, Compass } from 'lucide-react';
 
 export default function SnowballHowToPlayModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -78,12 +78,6 @@ export default function SnowballHowToPlayModal({ isOpen, onClose }) {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Section 3: Hall of Fame Rule */}
-          <div className="snowball-guide-rule">
-            <ShieldAlert size={18} color="#F59E0B" />
-            <span>우리학교 명예의 전당 점수 등록은 <strong>100점을 초과</strong>하여 달성했을 때 등록 창이 활성화됩니다!</span>
           </div>
         </div>
 

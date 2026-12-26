@@ -354,53 +354,7 @@
   box-shadow: 0 2px 0 #92400e;
 }
 
-.pangolin-btn-submit {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 0.92rem;
-  padding: 9px 18px;
-  border-radius: 9999px;
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  cursor: pointer;
-  box-shadow: 0 4px 0 #047857, 0 6px 12px rgba(16, 185, 129, 0.3);
-  transition: all 0.1s ease;
-}
-
-.pangolin-btn-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 #047857, 0 8px 16px rgba(16, 185, 129, 0.4);
-}
-
-.pangolin-btn-submit:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #047857;
-}
-
-.pangolin-btn-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* High Contrast Input Field */
-.pangolin-input-name {
-  background: #090d16;
-  border: 2px solid #334155;
-  color: #f8fafc;
-  font-weight: 800;
-  font-size: 0.95rem;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  width: 100%;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.pangolin-input-name:focus {
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-  background: #0f172a;
-}
 
 /* 6. Guide Modal Backdrop & Content */
 .pangolin-modal-backdrop {

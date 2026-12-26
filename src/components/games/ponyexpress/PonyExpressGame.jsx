@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { PonyGameLogic } from './ponyLogic';
 import { ponyAudio } from './ponyAudio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, TOTAL_LETTERS } from './ponyConstants';
 import PonyExpressHowToPlayModal from './PonyExpressHowToPlayModal';
-import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Trophy, Award, ArrowUp, ArrowDown, ChevronUp, ChevronDown } from 'lucide-react';
+import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Award, ChevronUp, ChevronDown } from 'lucide-react';
 import './pony.css';
 
-export default function PonyExpressGame({ onScoreSubmitted }) {
+export default function PonyExpressGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqIdRef = useRef(null);
@@ -25,12 +24,6 @@ export default function PonyExpressGame({ onScoreSubmitted }) {
   // Sound Settings
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Score Registration State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Touch Swipe Handling
   const touchStartYRef = useRef(0);
@@ -60,9 +53,6 @@ export default function PonyExpressGame({ onScoreSubmitted }) {
     } else {
       logicRef.current.reset();
     }
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     setGameState('PLAYING');
   };
 
@@ -73,33 +63,6 @@ export default function PonyExpressGame({ onScoreSubmitted }) {
   const pauseGame = () => {
     if (gameState === 'PLAYING') {
       setGameState('PAUSED');
-    }
-  };
-
-  // Submit High Score to Cloud DB (Strict Our School Rule: score > 100 & placeholder "예: 홍길동")
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const finalScore = hudData.score;
-      const success = await submitScoreToDB('ponyexpress', playerName.trim(), finalScore);
-
-      if (success) {
-        setIsSubmitted(true);
-        if (onScoreSubmitted) {
-          onScoreSubmitted();
-        }
-      } else {
-        setSubmitError('점수 등록에 실패했습니다. 다시 시도해주세요.');
-      }
-    } catch (err) {
-      setSubmitError('네트워크 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -348,46 +311,6 @@ export default function PonyExpressGame({ onScoreSubmitted }) {
                 <span className="text-xl font-black text-amber-400">{hudData.score.toLocaleString()} 점</span>
               </div>
 
-              {/* Strict Our School Rule: Score Registration Form only if score > 100, placeholder "예: 홍길동" */}
-              {hudData.score > 100 ? (
-                <div className="pony-submit-form">
-                  <p className="text-xs text-amber-300/90 font-medium">
-                    🏆 100점 돌파! 우리학교 명예의 전당에 이름을 등록하세요:
-                  </p>
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="pony-submit-input-group">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        className="pony-submit-input"
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="pony-btn text-xs py-2 px-4 whitespace-nowrap"
-                      >
-                        {isSubmitting ? '등록 중...' : '기록 등록'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="p-2.5 mt-2 bg-emerald-950/60 border border-emerald-500/50 rounded-lg text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                      <Trophy className="w-4 h-4 text-amber-400" />
-                      우리학교 명예의 전당에 등록되었습니다!
-                    </div>
-                  )}
-                  {submitError && (
-                    <p className="text-xs text-rose-400 mt-1.5">{submitError}</p>
-                  )}
-                </div>
-              ) : (
-                <div className="mt-3 p-2 bg-slate-800/80 rounded-lg text-xs text-slate-400">
-                  💡 100점을 초과하여 달성하면 우리학교 명예의 전당에 등록할 수 있습니다!
-                </div>
-              )}
             </div>
 
             <div className="flex gap-3 mt-2">

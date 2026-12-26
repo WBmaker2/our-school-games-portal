@@ -11,7 +11,6 @@ import {
 import { OlympicsRenderEngine } from './olympicsEngine';
 import { olympicsAudio } from './olympicsAudio';
 import OlympicsHowToPlayModal from './OlympicsHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Trophy,
@@ -23,7 +22,6 @@ import {
   Award,
   Flame,
   Zap,
-  Send,
   Sparkles,
   ChevronRight,
   Flag,
@@ -31,7 +29,7 @@ import {
 } from 'lucide-react';
 import './olympics.css';
 
-export default function OlympicsGame({ onScoreSubmitted }) {
+export default function OlympicsGame() {
   // Game Flow States
   const [currentEvent, setCurrentEvent] = useState(GAME_EVENTS.INTRO);
   const [selectedTeam, setSelectedTeam] = useState(ATHLETE_PALETTES[0]);
@@ -45,11 +43,6 @@ export default function OlympicsGame({ onScoreSubmitted }) {
     canoe: 0,
     total: 0
   });
-
-  // Leaderboard Form States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // In-Game Live HUD Stats
   const [liveEventScore, setLiveEventScore] = useState(0);
@@ -650,26 +643,6 @@ export default function OlympicsGame({ onScoreSubmitted }) {
     };
   }, [gameLoop]);
 
-  // Handle Leaderboard Score Submission
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('olympics', playerName.trim(), scores.total);
-      setIsSubmitted(true);
-      haptics.success();
-      if (onScoreSubmitted) {
-        onScoreSubmitted('olympics');
-      }
-    } catch (err) {
-      alert('점수 등록 중 오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Determine Medal
   const getMedalInfo = (total) => {
     if (total >= MEDAL_CUTOFFS.GOLD) {
@@ -851,44 +824,6 @@ export default function OlympicsGame({ onScoreSubmitted }) {
                   <strong className="text-yellow-300 font-black text-lg">{scores.total.toLocaleString()} 점</strong>
                 </div>
               </div>
-
-              {/* Leaderboard Submission Form: 100점 이하 숨김 및 placeholder='예: 홍길동' 엄수 */}
-              {scores.total > 100 ? (
-                <div className="mt-2">
-                  {!isSubmitted ? (
-                    <form onSubmit={handleScoreSubmit} className="space-y-2">
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          placeholder="예: 홍길동"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          maxLength={10}
-                          className="olympics-name-input"
-                          required
-                          autoFocus
-                        />
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="olympics-btn-primary px-5 text-sm font-black shrink-0 flex items-center gap-1.5"
-                        >
-                          <Send className="w-4 h-4" />
-                          <span>{isSubmitting ? '등록중...' : '랭킹 등록'}</span>
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 text-xs font-bold">
-                      ✅ 우리학교 명예의 전당 랭킹 등록 완료!
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 font-medium">
-                  100점 초과 달성 시 명예의 전당 랭킹에 기록할 수 있습니다.
-                </p>
-              )}
 
               {/* Retry Button with High-Contrast Tactile Design */}
               <button

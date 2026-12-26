@@ -1,8 +1,7 @@
 // Hybrid Popularity & Trending Ranking Algorithm for Dochon Games Portal
 // Combines:
-// 1. [Activity-driven Heat]: Realtime DB Leaderboard registration count & competitive intensity
-// 2. [New Release Boost]: Newly released games get a strategic initial boost
-// 3. [User Engagement]: Local play counts & favorite status
+// 1. [New Release Boost]: Newly released games get a strategic initial boost
+// 2. [User Engagement]: Local play counts & favorite status
 
 import { PLAYABLE_GAMES } from '../data/gamesData';
 
@@ -21,35 +20,24 @@ export const GAME_RELEASE_METADATA = PLAYABLE_GAMES.reduce((acc, game) => {
  *
  * @param {Object} params
  * @param {string} params.gameId
- * @param {number} params.leaderboardCount - Number of leaderboard entries in DB
- * @param {Object|null} params.topScore - Champion info { score, name }
  * @param {number} params.localPlayCount - Number of times played locally
  * @param {boolean} params.isFavorite - Whether game is favorited
  * @returns {number} calculated popularity score
  */
 export function calculateGamePopularityScore({
   gameId,
-  leaderboardCount = 0,
-  topScore = null,
   localPlayCount = 0,
   isFavorite = false,
 }) {
   const meta = GAME_RELEASE_METADATA[gameId] || { releaseOrder: 1, icon: '🎮', isNew: false };
 
-  // 1. [Activity-driven Heat] Leaderboard score count (weight: 6 pts each)
-  // Plus score intensity (logarithmic bonus for high competition)
-  const activityPoints = leaderboardCount * 6;
-  const scoreIntensityPoints = topScore?.score > 100
-    ? Math.min(20, Math.round(Math.log10(topScore.score) * 5))
-    : 0;
-
-  // 2. [New Release Boost] Linear weight from newest to oldest
+  // 1. [New Release Boost] Linear weight from newest to oldest
   const newReleaseBoost = meta.releaseOrder * 5.5;
 
-  // 3. [User Engagement] Local plays + Favorites
+  // 2. [User Engagement] Local plays + Favorites
   const engagementPoints = (localPlayCount * 1.5) + (isFavorite ? 6 : 0);
 
-  return Math.round((activityPoints + scoreIntensityPoints + newReleaseBoost + engagementPoints) * 10) / 10;
+  return Math.round((newReleaseBoost + engagementPoints) * 10) / 10;
 }
 
 /**
@@ -85,8 +73,6 @@ export function getDynamicRankBadge(rank, gameId) {
 export function getRankedPlayableGames(
   playableGames,
   {
-    leaderboardCounts = {},
-    topScores = {},
     playCounts = {},
     favorites = [],
   } = {}
@@ -94,8 +80,6 @@ export function getRankedPlayableGames(
   const scoredGames = playableGames.map(game => {
     const score = calculateGamePopularityScore({
       gameId: game.id,
-      leaderboardCount: leaderboardCounts[game.id] || 0,
-      topScore: topScores[game.id] || null,
       localPlayCount: playCounts[game.id] || 0,
       isFavorite: favorites.includes(game.id),
     });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Play, Gamepad2, Award, Sparkles, BookOpen, Layers, Edit3, Trophy, ChevronRight } from 'lucide-react';
+import { X, Play, Gamepad2, Award, Sparkles, BookOpen, Layers, Edit3, ChevronRight } from 'lucide-react';
 
 export default function JerryHowToPlayModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -126,17 +126,6 @@ export default function JerryHowToPlayModal({ isOpen, onClose }) {
               <span className="jerry-pill">🏆 골인 카트리지</span>
               <span className="jerry-pill">🧹 지우개</span>
             </div>
-          </div>
-
-          {/* 5. Honor System Guide */}
-          <div className="jerry-guide-section honor-theme">
-            <h3 className="jerry-guide-heading" style={{ color: '#FFB800' }}>
-              <Trophy style={{ width: '18px', height: '18px', color: '#FFB800' }} />
-              <span>4. 우리학교 명예의 전당 등록 안내</span>
-            </h3>
-            <p style={{ margin: 0, fontSize: '12px', color: '#CBD5E1', lineHeight: '1.5' }}>
-              게임 플레이 후 <strong style={{ color: '#FFD700' }}>100점을 초과</strong>하여 달성하면 우리학교 실시간 명예의 전당에 여러분의 이름을 남길 수 있습니다!
-            </p>
           </div>
         </div>
 

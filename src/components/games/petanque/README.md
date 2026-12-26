@@ -15,7 +15,7 @@
 
 ```
 src/components/games/petanque/
-├── PetanqueGame.jsx           # 메인 게임 컴포넌트, 상태 흐름, 라운드 스코어보드, 명예의 전당 등록
+├── PetanqueGame.jsx           # 메인 게임 컴포넌트, 상태 흐름, 라운드 스코어보드
 ├── PetanqueEngine.js         # 2.5D 원근감 캔버스 렌더러, 포물선 & 롤링 마찰 물리, 탄성 충돌, 줄자 측정
 ├── PetanqueHowToPlayModal.jsx # 페탕크 룰 및 조작법 안내 팝업 모달
 ├── petanqueAudio.js          # Web Audio API 기반 금속 충돌음, 착지음, 휘슬, 환호 사운드

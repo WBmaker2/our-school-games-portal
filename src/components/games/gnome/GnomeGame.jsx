@@ -18,17 +18,13 @@ import {
 } from './gnomeLogic';
 import GnomeHowToPlayModal from './GnomeHowToPlayModal';
 import { soundFx } from '../../../utils/audio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import {
   Volume2,
   VolumeX,
   HelpCircle,
   RotateCcw,
   Trophy,
-  Sparkles,
   Zap,
-  Send,
-  CheckCircle2,
   Users
 } from 'lucide-react';
 import './gnome.css';
@@ -36,7 +32,7 @@ import './gnome.css';
 // Base Asset Path Helper
 const getAsset = (file) => `${import.meta.env.BASE_URL}assets/gnome/${file}`;
 
-export default function GnomeGame({ onScoreSubmitted }) {
+export default function GnomeGame() {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const particleSystemRef = useRef(new ParticleSystem());
@@ -110,11 +106,6 @@ export default function GnomeGame({ onScoreSubmitted }) {
   const [toastAlert, setToastAlert] = useState(null);
   const [isMuted, setIsMuted] = useState(soundFx.muted);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Leaderboard Form State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Trigger temporary toast
   const showToast = (message) => {
@@ -204,8 +195,6 @@ export default function GnomeGame({ onScoreSubmitted }) {
 
     gameStateRef.current = 'AIM_ANGLE';
     setGameState('AIM_ANGLE');
-    setPlayerName('');
-    setIsSubmitted(false);
     soundFx.playGnomeTension();
   };
 
@@ -608,27 +597,6 @@ export default function GnomeGame({ onScoreSubmitted }) {
     };
   }, []);
 
-  // =========================================================================
-  // Hall of Fame Leaderboard Submission
-  // =========================================================================
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('gnome', playerName.trim(), totalScore);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const toggleSound = () => {
     const muted = soundFx.toggleMute();
     setIsMuted(muted);
@@ -882,51 +850,6 @@ export default function GnomeGame({ onScoreSubmitted }) {
                   <div className="gnome-res-val">{gnomeRef.current.flowersPlanted} 송이</div>
                 </div>
               </div>
-
-              {/* Hall of Fame Form (STRICT RULE: Only show when score > 100) */}
-              {totalScore > 100 && (
-                <form className="gnome-leaderboard-form" onSubmit={handleSubmitScore}>
-                  <div className="gnome-form-title">
-                    <Sparkles style={{ width: '15px', height: '15px' }} />
-                    <span>명예의 전당 등록 (최종 점수: {totalScore}점)</span>
-                  </div>
-                  {isSubmitted ? (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        color: '#68d391',
-                        fontSize: '13px',
-                        fontWeight: '700'
-                      }}
-                    >
-                      <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                      <span>명예의 전당에 성공적으로 등록되었습니다!</span>
-                    </div>
-                  ) : (
-                    <div className="gnome-form-row">
-                      <input
-                        type="text"
-                        className="gnome-name-input"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={10}
-                        required
-                      />
-                      <button
-                        type="submit"
-                        className="gnome-submit-score-btn"
-                        disabled={isSubmitting || !playerName.trim()}
-                      >
-                        <Send style={{ width: '14px', height: '14px' }} />
-                        <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                      </button>
-                    </div>
-                  )}
-                </form>
-              )}
 
               {/* Action Buttons */}
               <div className="gnome-res-actions">

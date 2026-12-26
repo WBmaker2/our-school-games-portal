@@ -24,7 +24,7 @@ export default function TetrisHowToPlayModal({ isOpen, onClose }) {
             </div>
             <div>
               <h2 className="tetris-modal-title">우리학교 테트리스 플레이 가이드</h2>
-              <p className="tetris-modal-subtitle">블록을 빈틈없이 채워 라인을 삭제하고 명예의 전당에 이름을 새겨보세요! ✨</p>
+              <p className="tetris-modal-subtitle">블록을 빈틈없이 채워 라인을 삭제하고 최고 점수에 도전해보세요! ✨</p>
             </div>
           </div>
           <button className="tetris-modal-close-btn" onClick={onClose} aria-label="가이드 닫기" title="닫기">
@@ -156,11 +156,11 @@ export default function TetrisHowToPlayModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Section 4: Pro Tips & Leaderboard */}
+          {/* Section 4: Pro Tips */}
           <div className="tetris-guide-section">
             <h3 className="tetris-guide-heading">
               <Trophy style={{ width: '18px', height: '18px', color: '#F59E0B' }} />
-              <span>4. 고득점 공략 꿀팁 & 명예의 전당 등록</span>
+              <span>4. 고득점 공략 꿀팁</span>
             </h3>
             <div className="tetris-pro-tips-box">
               <div className="tetris-tip-item">
@@ -174,10 +174,6 @@ export default function TetrisHowToPlayModal({ isOpen, onClose }) {
               <div className="tetris-tip-item">
                 <CheckCircle2 style={{ width: '16px', height: '16px', color: '#10B981', flexShrink: 0 }} />
                 <span><strong>벽 튕기기 (Wall Kick):</strong> 벽이나 다른 블록 근처에서도 회전 버튼을 누르면 유연하게 자리를 잡아 회전합니다.</span>
-              </div>
-              <div className="tetris-tip-item" style={{ borderTop: '1px dashed rgba(245, 158, 11, 0.4)', paddingTop: '8px' }}>
-                <CheckCircle2 style={{ width: '16px', height: '16px', color: '#F59E0B', flexShrink: 0 }} />
-                <span><strong>우리학교 명예의 전당 등록:</strong> 최종 점수가 <strong>100점을 초과</strong>하면 우리학교 실시간 클라우드 랭킹에 이름을 등록할 수 있습니다! (100점 이하 달성 시 점수 등록창이 나타나지 않습니다)</span>
               </div>
             </div>
           </div>

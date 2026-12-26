@@ -14,12 +14,11 @@ import {
   RATING_CONFIG,
   TOTAL_CUSTOMERS_PER_DAY
 } from './bubbleTeaConstants';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
-import { Volume2, VolumeX, HelpCircle, RotateCcw, Trophy, Star, Sparkles, Check, Heart, Play } from 'lucide-react';
+import { Volume2, VolumeX, HelpCircle, RotateCcw, Star, Heart } from 'lucide-react';
 import './bubbletea.css';
 
-export default function BubbleTeaGame({ onScoreSubmitted }) {
+export default function BubbleTeaGame() {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const animFrameIdRef = useRef(null);
@@ -46,12 +45,6 @@ export default function BubbleTeaGame({ onScoreSubmitted }) {
   // Sound & Modals
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Leaderboard Submission
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Refs for real-time loop synchronization
   const isPouringRef = useRef(false);
@@ -359,9 +352,6 @@ export default function BubbleTeaGame({ onScoreSubmitted }) {
     setCombo(0);
     setCustomerEmotion('normal');
     setDayComplete(false);
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     if (engineRef.current) {
       engineRef.current.reset();
     }
@@ -372,39 +362,6 @@ export default function BubbleTeaGame({ onScoreSubmitted }) {
     const next = !isMuted;
     setIsMuted(next);
     bubbleTeaAudio.setMuted(next);
-  };
-
-  // Hall of Fame Leaderboard Submission
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (isSubmitting || isSubmitted) return;
-
-    const trimmedName = playerName.trim();
-    if (!trimmedName) {
-      setSubmitError('이름을 입력해주세요!');
-      return;
-    }
-
-    if (score <= 100) {
-      setSubmitError('100점을 초과해야 명예의 전당에 등록할 수 있습니다.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      await submitScoreToDB('bubbletea', trimmedName, score);
-      setIsSubmitted(true);
-      haptics.heavy();
-      if (typeof onScoreSubmitted === 'function') {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      setSubmitError('점수 등록 중 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   return (
@@ -507,53 +464,6 @@ export default function BubbleTeaGame({ onScoreSubmitted }) {
                   </span>
                 </div>
               </div>
-
-              {/* Leaderboard Form (Rule: Hide if score <= 100) */}
-              {score > 100 ? (
-                <div className="bubbletea-ranking-form">
-                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#FBBF24', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                    <Trophy className="w-4 h-4 text-amber-400" />
-                    우리학교 명예의 전당 점수 등록
-                  </div>
-
-                  {isSubmitted ? (
-                    <div style={{ color: '#4ADE80', fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                      <Check className="w-4 h-4" />
-                      랭킹 등록이 완료되었습니다!
-                    </div>
-                  ) : (
-                    <form onSubmit={handleScoreSubmit} className="bubbletea-input-row">
-                      <input
-                        type="text"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={10}
-                        className="bubbletea-name-input"
-                        disabled={isSubmitting}
-                        required
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="bubbletea-btn-submit"
-                      >
-                        {isSubmitting ? '등록 중...' : '기록 등록'}
-                      </button>
-                    </form>
-                  )}
-
-                  {submitError && (
-                    <span style={{ fontSize: '11px', color: '#F87171', fontWeight: 700 }}>
-                      {submitError}
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <div style={{ fontSize: '11px', color: '#94A3B8', padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '10px' }}>
-                  💡 100점을 초과하면 명예의 전당에 점수를 등록할 수 있어요!
-                </div>
-              )}
 
               {/* Play Again Button */}
               <button onClick={handleRestart} className="bubbletea-btn-again">

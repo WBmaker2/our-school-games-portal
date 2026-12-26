@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
-  Trophy, RotateCcw, Volume2, VolumeX, HelpCircle, Sparkles, 
-  Brain, Music, Layers, Zap, Clock, Award, CheckCircle2, AlertCircle, Play, ChevronRight 
+  RotateCcw, Volume2, VolumeX, HelpCircle, Sparkles, 
+  Brain, Music, Layers, Zap, Clock, Award, AlertCircle, Play, ChevronRight 
 } from 'lucide-react';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import { 
   GAME_MODES, CARD_THEMES, CARD_DIFFICULTIES, SIMON_BUTTONS 
@@ -12,7 +11,7 @@ import { memoryAudio } from './memoryAudio';
 import MemoryHowToPlayModal from './MemoryHowToPlayModal';
 import './memory.css';
 
-export default function MemoryGame({ onScoreSubmitted }) {
+export default function MemoryGame() {
   // Navigation & Mode
   const [gameMode, setGameMode] = useState(GAME_MODES.CARD_MATCH); // 'card_match' or 'simon_rhythm'
   const [inGame, setInGame] = useState(false);
@@ -21,11 +20,8 @@ export default function MemoryGame({ onScoreSubmitted }) {
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
-  // Common Score & Leaderboard Submission
+  // Common Score
   const [score, setScore] = useState(0);
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [comboText, setComboText] = useState('');
@@ -104,7 +100,6 @@ export default function MemoryGame({ onScoreSubmitted }) {
     setInGame(true);
     setGameOver(false);
     setGameWon(false);
-    setSubmitSuccess(false);
     setIsProcessingMatch(false);
   }, [selectedDifficulty, selectedTheme]);
 
@@ -215,7 +210,6 @@ export default function MemoryGame({ onScoreSubmitted }) {
     setInGame(true);
     setGameOver(false);
     setGameWon(false);
-    setSubmitSuccess(false);
     setIsSimonPlayingSequence(true);
     setSimonStatusText('첫 번째 멜로디를 잘 듣고 기억하세요!');
 
@@ -301,30 +295,6 @@ export default function MemoryGame({ onScoreSubmitted }) {
       setSimonStatusText('앗! 순서가 틀렸습니다.');
       memoryAudio.playGameOver();
       haptics.error();
-    }
-  };
-
-  // ====================================================
-  // Submit High Score to Leaderboard
-  // ====================================================
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || score <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('memory', playerName.trim(), score);
-      setSubmitSuccess(true);
-      haptics.success();
-
-      // Trigger automatic tab switch in Leaderboard modal
-      if (onScoreSubmitted) {
-        onScoreSubmitted('memory');
-      }
-    } catch (err) {
-      console.error('Score submission error:', err);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -670,7 +640,7 @@ export default function MemoryGame({ onScoreSubmitted }) {
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* SCREEN 3: Game Over & Leaderboard Registration Screen */}
+      {/* SCREEN 3: Game Over Screen */}
       {/* ---------------------------------------------------- */}
       {gameOver && (
         <div className="memory-result-card">
@@ -700,47 +670,6 @@ export default function MemoryGame({ onScoreSubmitted }) {
               </div>
             )}
           </div>
-
-          {/* Leaderboard Form (Rule: score > 100 only) */}
-          {score > 100 ? (
-            <div className="w-full bg-slate-800/80 border border-amber-500/30 rounded-2xl p-4 mb-2">
-              <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-300 mb-2.5">
-                <Trophy className="w-4 h-4 text-amber-400" />
-                <span>우리학교 명예의 전당 랭킹 등록</span>
-              </div>
-
-              {!submitSuccess ? (
-                <form onSubmit={handleScoreSubmit} className="memory-submit-form">
-                  <input
-                    type="text"
-                    required
-                    maxLength={12}
-                    placeholder="예: 홍길동"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    className="memory-nickname-input"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !playerName.trim()}
-                    className="memory-submit-btn"
-                  >
-                    <Trophy className="w-4 h-4" />
-                    <span>{isSubmitting ? '기록 등록 중...' : '명예의 전당 점수 등록'}</span>
-                  </button>
-                </form>
-              ) : (
-                <div className="p-2.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>점수가 명예의 전당에 성공적으로 등록되었습니다! 🎉</span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="w-full p-2.5 bg-slate-800/40 border border-slate-700 rounded-xl text-slate-400 text-xs mb-2">
-              💡 100점 초과 달성 시 명예의 전당에 점수를 등록할 수 있습니다.
-            </div>
-          )}
 
           {/* Bottom Buttons */}
           <div className="memory-btn-row">

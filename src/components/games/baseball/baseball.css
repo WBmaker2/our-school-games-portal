@@ -581,90 +581,6 @@
   margin-top: 2px;
 }
 
-/* Leaderboard Input Form (Rule: Only if score > 100) */
-.leaderboard-register-box {
-  width: 100%;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1.5px solid rgba(16, 185, 129, 0.4);
-  border-radius: 14px;
-  padding: 12px;
-  margin-bottom: 16px;
-}
-
-.leaderboard-box-title {
-  font-size: 13px;
-  font-weight: 900;
-  color: #34D399;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.leaderboard-form {
-  display: flex;
-  gap: 8px;
-}
-
-.leaderboard-input {
-  flex: 1;
-  background: #0F172A;
-  border: 1.5px solid #334155;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #FFFFFF;
-  outline: none;
-  transition: all 0.2s;
-}
-
-.leaderboard-input:focus {
-  border-color: #10B981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
-}
-
-.leaderboard-input::placeholder {
-  color: #64748B;
-}
-
-.leaderboard-submit-btn {
-  background: #10B981;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-
-.leaderboard-submit-btn:hover:not(:disabled) {
-  background: #059669;
-  transform: scale(1.03);
-}
-
-.leaderboard-submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Rule: Score <= 100 Notice */
-.low-score-notice {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px dashed rgba(239, 68, 68, 0.3);
-  color: #F87171;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 10px 14px;
-  border-radius: 10px;
-  width: 100%;
-  margin-bottom: 16px;
-}
-
 /* Action Buttons */
 .gameover-btn-row {
   display: flex;
@@ -693,26 +609,6 @@
 .retry-action-btn:hover {
   background: linear-gradient(135deg, #FBBF24, #F59E0B);
   transform: translateY(-2px);
-}
-
-.hall-action-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  color: #F1F5F9;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 11px 16px;
-  border-radius: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: all 0.2s;
-}
-
-.hall-action-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
 }
 
 /* ==========================================================================

@@ -250,69 +250,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Submit Form */
-.sj-submit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 320px;
-  margin-bottom: 16px;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px dashed rgba(245, 158, 11, 0.4);
-  padding: 12px;
-  border-radius: 12px;
-}
-
-.sj-input-row {
-  display: flex;
-  gap: 6px;
-}
-
-.sj-name-input {
-  flex: 1;
-  padding: 10px 12px;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 700;
-  outline: none;
-  transition: all 0.2s;
-}
-
-.sj-name-input:focus {
-  border-color: #38BDF8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
-}
-
-.sj-submit-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  background: linear-gradient(135deg, #F59E0B, #D97706);
-  border: none;
-  border-radius: 8px;
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-
-.sj-submit-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
-
-.sj-submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* Primary Action Buttons */
 .sj-btn-primary {
   display: flex;

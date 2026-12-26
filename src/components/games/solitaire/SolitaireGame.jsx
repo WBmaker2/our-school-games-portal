@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Play,
   RotateCcw,
   Volume2,
   VolumeX,
-  Trophy,
   Sparkles,
   HelpCircle,
   Undo2,
@@ -18,12 +16,10 @@ import {
   Flame,
   Wand2,
   AlertCircle,
-  Search,
-  Check
+  Search
 } from 'lucide-react';
 import { soundFx } from '../../../utils/audio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
-import { getHighScore } from '../../../utils/leaderboard';
+import { savePersonalBest, getPersonalBest } from '../../../utils/personalBest';
 import {
   SUITS,
   SUIT_KEYS,
@@ -45,7 +41,7 @@ import {
 import SolitaireHowToPlayModal from './SolitaireHowToPlayModal';
 import './solitaire.css';
 
-export default function SolitaireGame({ onScoreSubmitted }) {
+export default function SolitaireGame() {
   // Game Board State (Default to 100% Solvable Deals)
   const [gameState, setGameState] = useState(() => dealGame(true));
   const [history, setHistory] = useState([]);
@@ -56,7 +52,7 @@ export default function SolitaireGame({ onScoreSubmitted }) {
   const [moves, setMoves] = useState(0);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [highScore, setHighScore] = useState(() => getHighScore('solitaire') || 0);
+  const [highScore, setHighScore] = useState(() => getPersonalBest('solitaire'));
 
   // Kid Friendly Features: Smart Hint, Dead-End Detection & Magic Shuffle
   const [hint, setHint] = useState(null);
@@ -70,8 +66,6 @@ export default function SolitaireGame({ onScoreSubmitted }) {
   // Victory & Auto Complete
   const [isWon, setIsWon] = useState(false);
   const [isAutoCompleting, setIsAutoCompleting] = useState(false);
-  const [studentName, setStudentName] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
   // 🌟 4-King Free Slot Rule Check
   const kingColumnsCount = gameState.tableau.filter(col => col.length > 0 && col[0].rank === 13).length;
@@ -185,7 +179,6 @@ export default function SolitaireGame({ onScoreSubmitted }) {
     setIsAutoCompleting(false);
     setHint(null);
     setIsDeadEnd(false);
-    setSubmitted(false);
     setMagicShuffleCount(0);
     setCoachMsg('🃏 100% 클리어 가능한 새 게임이 시작되었습니다! 카드를 옮겨보세요.');
     soundFx.playCardFlip();
@@ -267,6 +260,7 @@ export default function SolitaireGame({ onScoreSubmitted }) {
 
       if (finalScore > highScore) {
         setHighScore(finalScore);
+        savePersonalBest('solitaire', finalScore);
       }
 
       // Launch Confetti Celebration
@@ -485,23 +479,6 @@ export default function SolitaireGame({ onScoreSubmitted }) {
     }
     return () => clearTimeout(autoTimer);
   }, [isAutoCompleting, gameState, isWon]);
-
-  // Hall of Fame Score Submission
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    const cleanName = studentName.trim();
-    if (!cleanName || score <= 100) return;
-
-    try {
-      await submitScoreToDB('solitaire', cleanName, score);
-      setSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit solitaire score:', err);
-    }
-  };
 
   // Format Time Helper
   const formatTime = (seconds) => {
@@ -890,42 +867,6 @@ export default function SolitaireGame({ onScoreSubmitted }) {
                 <span className="text-lg font-black text-emerald-400">{formatTime(timeElapsed)}</span>
               </div>
             </div>
-
-            {/* Hall of Fame Score Submission (100-Point Rule) */}
-            {score > 100 ? (
-              !submitted ? (
-                <form onSubmit={handleScoreSubmit} className="solitaire-score-form">
-                  <label className="text-xs font-black text-emerald-400 flex items-center justify-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" /> 우리학교 명예의 전당 점수 등록
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="예: 홍길동"
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    className="solitaire-score-input"
-                    maxLength={16}
-                    required
-                  />
-                  <button type="submit" className="btn-solitaire btn-sol-amber justify-center py-2.5 text-sm font-black shadow-lg">
-                    <Trophy className="w-4 h-4 text-slate-950" /> 랭킹 등록하기
-                  </button>
-                </form>
-              ) : (
-                <p className="text-emerald-400 font-black bg-emerald-950/80 border border-emerald-500 py-2.5 px-5 rounded-xl text-sm">
-                  ✅ 우리학교 명예의 전당에 성공적으로 등록되었습니다!
-                </p>
-              )
-            ) : (
-              <div className="bg-slate-900/80 border border-slate-700 p-3 rounded-xl max-w-xs text-center">
-                <p className="text-xs text-emerald-400 font-black mb-1">
-                  💡 100점 초과 달성 시 랭킹에 등록할 수 있어요!
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  더 빠르게 클리어하여 100점을 돌파해보세요 🃏
-                </p>
-              </div>
-            )}
 
             <button onClick={handleNewGame} className="btn-solitaire btn-sol-emerald mt-4 px-8 py-3 text-sm">
               <RotateCcw className="w-4 h-4" /> 다시 도전하기

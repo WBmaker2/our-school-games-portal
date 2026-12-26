@@ -1,21 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundFx } from '../../../utils/audio';
-import { saveScore, getHighScore } from '../../../utils/leaderboard';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
-import { Play, Pause, RotateCcw, Volume2, VolumeX, Trophy, ArrowUp, ArrowDown, Sparkles } from 'lucide-react';
+import { savePersonalBest, getPersonalBest } from '../../../utils/personalBest';
+import { Play, Pause, RotateCcw, Volume2, VolumeX, ArrowUp, ArrowDown } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y, INITIAL_PLAYER_STATE, INITIAL_GAME_CONFIG } from './dinoConstants';
 
 const baseUrl = import.meta.env.BASE_URL;
 
-export default function DinoGame({ onScoreSubmitted }) {
+export default function DinoGame() {
   const canvasRef = useRef(null);
   const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(() => getHighScore('dino'));
+  const [highScore, setHighScore] = useState(() => getPersonalBest('dino'));
   const [gameState, setGameState] = useState('IDLE');
   const [isMuted, setIsMuted] = useState(false);
-  const [studentName, setStudentName] = useState('');
-  const [submitted, setSubmitted] = useState(false);
   const [comboBadge, setComboBadge] = useState('');
 
   // Asset references
@@ -158,7 +155,6 @@ export default function DinoGame({ onScoreSubmitted }) {
     g.bgScroll = 0;
     g.bgPhase = 'DAY';
     setScore(0);
-    setSubmitted(false);
     setGameState('PLAYING');
   };
 
@@ -379,7 +375,7 @@ export default function DinoGame({ onScoreSubmitted }) {
           setGameState('GAMEOVER');
           if (currentPts > highScore) {
             setHighScore(currentPts);
-            saveScore('dino', currentPts);
+            savePersonalBest('dino', currentPts);
           }
           return;
         }
@@ -428,7 +424,6 @@ export default function DinoGame({ onScoreSubmitted }) {
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       }
-
 
       // 2. Draw Athletic Track & Ground Line
       if (!assets.bgSchool || !assets.bgSchool.complete) {
@@ -587,14 +582,6 @@ export default function DinoGame({ onScoreSubmitted }) {
     return () => cancelAnimationFrame(animationFrameId);
   }, [gameState, highScore]);
 
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!studentName.trim() || score <= 100) return;
-    await submitScoreToDB('dino', studentName, score);
-    setSubmitted(true);
-    if (onScoreSubmitted) onScoreSubmitted();
-  };
-
   return (
     <div className="dino-container">
       {/* Header Bar */}
@@ -654,41 +641,6 @@ export default function DinoGame({ onScoreSubmitted }) {
             <p style={{ fontSize: '18px', fontWeight: 800, color: '#F1F5F9', margin: '4px 0' }}>
               최종 달린 거리 기록: <span className="dino-score-val" style={{ fontSize: '26px' }}>{score}m</span>
             </p>
-
-            {score > 100 ? (
-              !submitted ? (
-                <form onSubmit={handleScoreSubmit} className="dino-score-form">
-                  <label style={{ fontSize: '12px', color: '#2DD4BF', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                    <Sparkles style={{ width: '14px', height: '14px' }} /> 우리학교 명예의 전당 점수 등록
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="예: 홍길동"
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    className="dino-score-input"
-                    maxLength={16}
-                    required
-                  />
-                  <button type="submit" className="btn-dino-jump" style={{ justifyContent: 'center', padding: '8px 16px', fontSize: '13px' }}>
-                    <Trophy style={{ width: '16px', height: '16px' }} /> 랭킹 등록하기
-                  </button>
-                </form>
-              ) : (
-                <p style={{ color: '#34D399', fontWeight: 900, background: 'rgba(6, 78, 59, 0.8)', border: '1.5px solid #10B981', padding: '8px 18px', borderRadius: '12px' }}>
-                  ✅ 우리학교 명예의 전당에 성공적으로 등록되었습니다!
-                </p>
-              )
-            ) : (
-              <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(255, 255, 255, 0.15)', padding: '10px 16px', borderRadius: '14px', maxWidth: '300px', textAlign: 'center' }}>
-                <p style={{ fontSize: '12px', color: '#FDE047', fontWeight: 800, marginBottom: '2px' }}>
-                  💡 100m 초과 달성 시 랭킹에 등록할 수 있어요!
-                </p>
-                <p style={{ fontSize: '11px', color: '#94A3B8' }}>
-                  다시 도전해서 100m를 돌파해보세요 🔥
-                </p>
-              </div>
-            )}
 
             <button onClick={restartGame} className="btn-gold" style={{ marginTop: '6px' }}>
               <RotateCcw style={{ width: '18px', height: '18px' }} /> 다시 도전하기

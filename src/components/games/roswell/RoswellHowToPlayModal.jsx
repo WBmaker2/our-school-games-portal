@@ -80,11 +80,11 @@ export default function RoswellHowToPlayModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Leaderboard Rule Notice */}
+          {/* Score Tip */}
           <div className="bg-amber-950/30 border border-amber-500/30 rounded-2xl p-3 text-xs text-amber-200/90 flex items-start gap-2">
             <Trophy className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <strong className="text-amber-300">명예의 전당 랭킹 팁:</strong> 탈출에 성공하면 기본 1,200점 + 남은 시간 비례 보너스 점수가 가산됩니다. 빠른 속도로 퍼즐을 풀어 1위 챔피언에 등극해보세요!
+              <strong className="text-amber-300">고득점 팁:</strong> 탈출에 성공하면 기본 1,200점 + 남은 시간 비례 보너스 점수가 가산됩니다. 빠른 속도로 퍼즐을 풀어 높은 점수에 도전해보세요!
             </div>
           </div>
 

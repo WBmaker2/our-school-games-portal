@@ -14,7 +14,6 @@ import {
   shuffleExistingTilesWithValidation,
   soundManager
 } from './colortileLogic';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import ColorTileHowToPlayModal from './ColorTileHowToPlayModal';
 import './colortile.css';
 import {
@@ -29,11 +28,10 @@ import {
   Shuffle,
   Lightbulb,
   Award,
-  Crown,
   Heart
 } from 'lucide-react';
 
-export default function ColorTileGame({ onScoreSubmitted }) {
+export default function ColorTileGame() {
   // Game Setup & Modes
   const [gameMode, setGameMode] = useState('timeattack'); // 'timeattack' | 'zen'
   const [board, setBoard] = useState(() => createInitialBoard(GRID_SIZE));
@@ -59,11 +57,6 @@ export default function ColorTileGame({ onScoreSubmitted }) {
   // Audio & Modals
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Leaderboard Registration State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const boardRef = useRef(null);
   const comboTimerRef = useRef(null);
@@ -113,9 +106,6 @@ export default function ColorTileGame({ onScoreSubmitted }) {
     setActiveRays([]);
     setFloatingTexts([]);
     setMissMarkers([]);
-    setPlayerName('');
-    setIsSubmitting(false);
-    setIsSubmitted(false);
   }, [gameMode]);
 
   // Handle Game Over
@@ -323,25 +313,6 @@ export default function ColorTileGame({ onScoreSubmitted }) {
     triggerFloatingText('🔀 타일 재배치 완료!', '#8B5CF6', 50, 50);
   };
 
-  // Leaderboard Score Submit
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || score <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('colortile', playerName.trim(), score);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit score:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Highlight calculations for hover cross lines
   const isCellInCrossHover = (r, c) => {
     if (!hoveredCell) return false;
@@ -374,7 +345,7 @@ export default function ColorTileGame({ onScoreSubmitted }) {
             <button
               onClick={() => startNewGame('timeattack')}
               className={`colortile-mode-btn ${gameMode === 'timeattack' ? 'active' : ''}`}
-              title="60초 타임어택 (명예의 전당 랭킹 도전)"
+              title="60초 타임어택"
             >
               <Clock style={{ width: '12px', height: '12px' }} />
               <span>타임어택</span>
@@ -632,42 +603,6 @@ export default function ColorTileGame({ onScoreSubmitted }) {
                 <span className="colortile-summary-val" style={{ color: '#38BDF8' }}>{matchCountTotal}개</span>
               </div>
             </div>
-
-            {/* Hall of Fame Score Registration Form */}
-            {/* Rule: Hide score registration form completely when score <= 100 */}
-            {score > 100 && (
-              <form onSubmit={handleScoreSubmit} className="colortile-hof-form">
-                <div style={{ fontSize: '11px', color: '#FBBF24', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Crown style={{ width: '13px', height: '13px' }} />
-                  <span>우리학교 명예의 전당 점수 등록</span>
-                </div>
-
-                {!isSubmitted ? (
-                  <div className="colortile-hof-input-row">
-                    <input
-                      type="text"
-                      className="colortile-hof-input"
-                      placeholder="예: 홍길동"
-                      value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
-                      maxLength={10}
-                      disabled={isSubmitting}
-                    />
-                    <button
-                      type="submit"
-                      disabled={!playerName.trim() || isSubmitting}
-                      className="colortile-hof-submit-btn"
-                    >
-                      {isSubmitting ? '등록 중...' : '등록하기 🏆'}
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ color: '#34D399', fontSize: '12px', fontWeight: 800 }}>
-                    ✅ 명예의 전당에 성공적으로 등록되었습니다!
-                  </div>
-                )}
-              </form>
-            )}
 
             {/* Restart Button */}
             <button

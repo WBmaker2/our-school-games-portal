@@ -16,23 +16,20 @@ import {
   calculateRoundScore
 } from './donutTicTacToeLogic';
 import DonutTicTacToeHowToPlayModal from './DonutTicTacToeHowToPlayModal';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import {
   RotateCcw,
   HelpCircle,
-  Trophy,
   Flame,
   User,
   Bot,
   Users,
   Sparkles,
-  Award,
   Zap,
   Star
 } from 'lucide-react';
 import './donutTicTacToe.css';
 
-export default function DonutTicTacToeGame({ onScoreSubmitted }) {
+export default function DonutTicTacToeGame() {
   // --- 게임 설정 상태 ---
   const [gameMode, setGameMode] = useState(GAME_MODES.DONUT_TORUS); // 기본값: 도넛 토러스 모드
   const [opponentType, setOpponentType] = useState(OPPONENT_TYPES.AI);
@@ -51,11 +48,6 @@ export default function DonutTicTacToeGame({ onScoreSubmitted }) {
   const [winStreak, setWinStreak] = useState(0);
   const [stats, setStats] = useState({ wins: 0, losses: 0, draws: 0 });
 
-  // --- 명예의 전당 점수 등록 상태 ---
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-
   // 새 라운드 시작 (보드 초기화)
   const startNewRound = useCallback((resetStats = false) => {
     setBoard(Array(9).fill(null));
@@ -63,7 +55,6 @@ export default function DonutTicTacToeGame({ onScoreSubmitted }) {
     setIsAiThinking(false);
     setGameResult(null);
     setRoundScore(0);
-    setHasSubmitted(false);
 
     if (resetStats) {
       setTotalScore(0);
@@ -188,25 +179,6 @@ export default function DonutTicTacToeGame({ onScoreSubmitted }) {
       return () => clearTimeout(timer);
     }
   }, [turn, opponentType, board, gameMode, aiDifficulty, gameResult]);
-
-  // 명예의 전당 점수 제출 핸들러 (100점 초과 시)
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || totalScore <= 100) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitScoreToDB('tictactoe', playerName.trim(), totalScore);
-      setHasSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('점수 등록 오류:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <div
@@ -377,7 +349,7 @@ export default function DonutTicTacToeGame({ onScoreSubmitted }) {
         </div>
       </div>
 
-      {/* 5. 게임 결과 안내 및 점수 등록 바 */}
+      {/* 5. 게임 결과 안내 바 */}
       {gameResult && (
         <div className="donut-result-banner">
           <div className="donut-result-text">
@@ -398,41 +370,6 @@ export default function DonutTicTacToeGame({ onScoreSubmitted }) {
               </span>
             )}
           </div>
-
-          {/* 🌟 100점 이하 점수 등록 차단 원칙 준수: totalScore > 100일 때만 등록 폼 노출 */}
-          {opponentType === OPPONENT_TYPES.AI && totalScore > 100 && !hasSubmitted && (
-            <div className="donut-score-submit-box">
-              <p className="text-[11px] text-amber-300 text-center font-bold flex items-center justify-center gap-1">
-                <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                <span>우리학교 명예의 전당 등록 가능! ({totalScore}점 달성)</span>
-              </p>
-              <form onSubmit={handleSubmitScore} className="donut-score-submit-form">
-                <input
-                  type="text"
-                  placeholder="예: 홍길동"
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  maxLength={10}
-                  className="donut-score-input"
-                  required
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !playerName.trim()}
-                  className="donut-score-submit-btn"
-                >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>{isSubmitting ? '등록 중...' : '랭킹 등록'}</span>
-                </button>
-              </form>
-            </div>
-          )}
-
-          {hasSubmitted && (
-            <p className="text-xs text-emerald-400 font-bold flex items-center gap-1 mt-1">
-              ✨ 명예의 전당에 점수가 성공적으로 등록되었습니다!
-            </p>
-          )}
 
           <button
             onClick={() => startNewRound(false)}

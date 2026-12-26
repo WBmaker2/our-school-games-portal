@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  Trophy,
   Volume2,
   VolumeX,
   HelpCircle,
@@ -13,9 +12,7 @@ import {
   Anchor,
   Compass,
   ArrowLeft,
-  Shield,
-  Zap,
-  Check
+  Zap
 } from 'lucide-react';
 import {
   WORLD_WIDTH,
@@ -31,10 +28,9 @@ import { PirateCoinLogic } from './pirateCoinLogic.js';
 import { pirateAudio } from './pirateCoinAudio.js';
 import { pirateNet } from './pirateCoinNetwork.js';
 import PirateCoinHowToPlayModal from './PirateCoinHowToPlayModal.jsx';
-import { submitScoreToDB } from '../../../utils/leaderboardApi.js';
 import './piratecoin.css';
 
-export default function PirateCoinGame({ onScoreSubmitted, onBackToLobby, isMuted: parentMuted = false }) {
+export default function PirateCoinGame({ onBackToLobby, isMuted: parentMuted = false }) {
   // Game States
   const [gameState, setGameState] = useState('lobby'); // 'lobby' | 'playing' | 'gameover'
   const [lobbyTab, setLobbyTab] = useState('solo'); // 'solo' | 'multi'
@@ -62,10 +58,6 @@ export default function PirateCoinGame({ onScoreSubmitted, onBackToLobby, isMute
   // Game Over States
   const [finalRankings, setFinalRankings] = useState([]);
   const [finalScore, setFinalScore] = useState(0);
-  const [submitName, setSubmitName] = useState(playerName);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Canvas Refs
   const canvasRef = useRef(null);
@@ -210,8 +202,6 @@ export default function PirateCoinGame({ onScoreSubmitted, onBackToLobby, isMute
     logicEngineRef.current = logic;
     setTimeLeft(MATCH_DURATION_SEC);
     setGameState('playing');
-    setHasSubmitted(false);
-    setSubmitError('');
 
     pirateAudio.playHorn();
 
@@ -270,36 +260,6 @@ export default function PirateCoinGame({ onScoreSubmitted, onBackToLobby, isMute
       pirateNet.broadcastGameOver(sorted);
     }
   }, []);
-
-  // --- Score Submission to Honor Roll Leaderboard ---
-  const handleScoreSubmit = async (e) => {
-    e.preventDefault();
-    if (!submitName.trim()) {
-      setSubmitError('선장님의 이름을 입력해 주세요.');
-      return;
-    }
-    if (finalScore <= 100) {
-      setSubmitError('100점 이하의 점수는 명예의 전당에 등록되지 않습니다.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      await submitScoreToDB('piratecoin', submitName.trim(), finalScore);
-      setHasSubmitted(true);
-      setIsSubmitting(false);
-
-      // Trigger global modal switch to 'piratecoin' tab immediately
-      if (onScoreSubmitted) {
-        onScoreSubmitted('piratecoin');
-      }
-    } catch (err) {
-      setSubmitError('점수 등록 중 오류가 발생했습니다. 다시 시도해 주세요.');
-      setIsSubmitting(false);
-    }
-  };
 
   // --- Main Animation & Render Loop ---
   useEffect(() => {
@@ -1006,47 +966,6 @@ export default function PirateCoinGame({ onScoreSubmitted, onBackToLobby, isMute
                   </div>
                 ))}
               </div>
-
-              {/* Honor Roll Leaderboard Form: ONLY shown if score > 100 per Project Rule! */}
-              {finalScore > 100 ? (
-                <div className="pirate-score-form">
-                  <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm">
-                    <Trophy className="w-4 h-4" />
-                    <span>명예의 전당 랭킹 등록 ({finalScore}점)</span>
-                  </div>
-
-                  {!hasSubmitted ? (
-                    <form onSubmit={handleScoreSubmit} className="flex flex-col gap-2">
-                      <input
-                        type="text"
-                        className="pirate-input"
-                        value={submitName}
-                        onChange={(e) => setSubmitName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        disabled={isSubmitting}
-                      />
-                      {submitError && <p className="text-xs text-red-400">{submitError}</p>}
-                      <button
-                        type="submit"
-                        className="pirate-btn-primary"
-                        disabled={isSubmitting}
-                      >
-                        {isSubmitting ? '등록 중...' : '🏆 명예의 전당에 점수 기록하기'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold text-sm py-2">
-                      <Check className="w-5 h-5" />
-                      <span>명예의 전당에 점수가 성공적으로 등록되었습니다!</span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center text-xs text-slate-400 p-2 bg-slate-800/40 rounded-xl">
-                  💡 100점을 초과하여 달성하면 명예의 전당에 점수를 등록할 수 있습니다.
-                </div>
-              )}
 
               {/* Play Again Buttons */}
               <div className="flex gap-2">

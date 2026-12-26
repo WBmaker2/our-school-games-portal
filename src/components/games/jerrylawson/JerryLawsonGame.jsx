@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { JerryGameLogic } from './jerryLogic';
 import { jerryAudio } from './jerryAudio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import {
   CANVAS_WIDTH,
   CANVAS_HEIGHT,
@@ -18,20 +17,18 @@ import {
   Volume2,
   VolumeX,
   HelpCircle,
-  Trophy,
   Award,
   Edit3,
   Sparkles,
   Gamepad2,
   Trash2,
-  Pause,
   ChevronLeft,
   ChevronRight,
   ArrowUp
 } from 'lucide-react';
 import './jerrylawson.css';
 
-export default function JerryLawsonGame({ onScoreSubmitted }) {
+export default function JerryLawsonGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqIdRef = useRef(null);
@@ -63,12 +60,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
       return row;
     })
   );
-
-  // Score Registration State
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Input Tracking
   const inputRef = useRef({
@@ -284,9 +275,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
     if (logicRef.current) {
       logicRef.current.resetAll();
     }
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     setGameState('PLAYING');
   };
 
@@ -295,9 +283,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
     if (logicRef.current) {
       logicRef.current.loadCustomMap(customGrid);
     }
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     setGameState('PLAYING');
   };
 
@@ -373,27 +358,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
     }
     setCustomGrid(newGrid);
     jerryAudio.playTileClick(false);
-  };
-
-  // Score Submit Handler
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting) return;
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      await submitScoreToDB('jerrylawson', playerName.trim(), hudData.score);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      setSubmitError('점수 등록에 실패했습니다. 다시 시도해 주세요.');
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   return (
@@ -597,45 +561,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
                 </div>
               </div>
 
-              {/* Strict Our School Rule: Score > 100 condition & placeholder "예: 홍길동" */}
-              {hudData.score > 100 ? (
-                <div className="jerry-submit-form">
-                  <p className="text-xs text-amber-300 font-medium">
-                    🏆 100점 돌파! 우리학교 명예의 전당에 이름을 등록하세요:
-                  </p>
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="jerry-submit-input-group">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        className="jerry-submit-input"
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="jerry-btn text-xs py-2 px-4 whitespace-nowrap"
-                      >
-                        {isSubmitting ? '등록 중...' : '기록 등록'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="p-2 mt-2 bg-emerald-950/70 border border-emerald-500/50 rounded-lg text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                      <Trophy className="w-4 h-4 text-amber-400" />
-                      우리학교 명예의 전당에 등록되었습니다!
-                    </div>
-                  )}
-                  {submitError && <p className="text-xs text-rose-400 mt-1">{submitError}</p>}
-                </div>
-              ) : (
-                <div className="p-2 bg-slate-800/80 rounded-lg text-xs text-slate-400 mb-2">
-                  💡 100점을 초과하여 달성하면 우리학교 명예의 전당에 등록할 수 있습니다!
-                </div>
-              )}
-
               <div className="flex gap-3 mt-3">
                 <button onClick={startAdventureGame} className="jerry-btn">
                   <RotateCcw className="w-4 h-4" /> 다시 도전하기
@@ -668,41 +593,6 @@ export default function JerryLawsonGame({ onScoreSubmitted }) {
                   <span className="text-cyan-300 font-bold font-mono">🪙 {hudData.coins} 개</span>
                 </div>
               </div>
-
-              {/* Strict Our School Rule: Score > 100 condition & placeholder "예: 홍길동" */}
-              {hudData.score > 100 && (
-                <div className="jerry-submit-form">
-                  <p className="text-xs text-amber-300 font-medium">
-                    👑 전설의 챔피언! 우리학교 명예의 전당에 이름을 새기세요:
-                  </p>
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="jerry-submit-input-group">
-                      <input
-                        type="text"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        placeholder="예: 홍길동"
-                        maxLength={12}
-                        className="jerry-submit-input"
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || !playerName.trim()}
-                        className="jerry-btn text-xs py-2 px-4 whitespace-nowrap"
-                      >
-                        {isSubmitting ? '등록 중...' : '명예 등록'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="p-2 mt-2 bg-emerald-950/70 border border-emerald-500/50 rounded-lg text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
-                      <Trophy className="w-4 h-4 text-amber-400" />
-                      우리학교 명예의 전당에 등록되었습니다!
-                    </div>
-                  )}
-                  {submitError && <p className="text-xs text-rose-400 mt-1">{submitError}</p>}
-                </div>
-              )}
 
               <div className="flex gap-3 mt-3">
                 <button onClick={startAdventureGame} className="jerry-btn">

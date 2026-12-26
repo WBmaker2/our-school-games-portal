@@ -21,27 +21,24 @@ import {
 } from './baseballLogic';
 import BaseballHowToPlayModal from './BaseballHowToPlayModal';
 import { soundFx } from '../../../utils/audio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { haptics } from '../../../utils/haptics';
 import {
   Volume2,
   VolumeX,
   HelpCircle,
   RotateCcw,
-  Trophy,
   Flame,
   Zap,
   Sparkles,
   Award,
-  Send,
-  CheckCircle2
+  Send
 } from 'lucide-react';
 import './baseball.css';
 
 // Base Asset Path Helper
 const getAsset = (file) => `${import.meta.env.BASE_URL}assets/baseball/${file}`;
 
-export default function BaseballGame({ onScoreSubmitted }) {
+export default function BaseballGame() {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const particleSystemRef = useRef(new ParticleSystem());
@@ -102,11 +99,6 @@ export default function BaseballGame({ onScoreSubmitted }) {
   const [speedUpAlert, setSpeedUpAlert] = useState(null);
   const [hitFeedback, setHitFeedback] = useState(null);
   const [showHomerunBadge, setShowHomerunBadge] = useState(false);
-
-  // Leaderboard Registration
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Synchronize refs to React state for UI rendering
   const syncUiState = useCallback(() => {
@@ -252,8 +244,6 @@ export default function BaseballGame({ onScoreSubmitted }) {
     setHitFeedback(null);
     setSpeedUpAlert(null);
     setShowHomerunBadge(false);
-    setIsSubmitted(false);
-    setPlayerName('');
     syncUiState();
 
     // Auto launch first pitch
@@ -817,27 +807,6 @@ export default function BaseballGame({ onScoreSubmitted }) {
     };
   }, [syncUiState, startNextPitch]);
 
-  // 6. Submit High Score to Cloud DB (Strict Rule: score > 100 & placeholder "예: 홍길동")
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (scoreRef.current <= 100 || isSubmitting || isSubmitted) return;
-
-    const trimmedName = playerName.trim() || '우리학교 타자왕';
-    setIsSubmitting(true);
-
-    try {
-      await submitScoreToDB('baseball', trimmedName, scoreRef.current);
-      setIsSubmitted(true);
-      if (onScoreSubmitted) {
-        onScoreSubmitted();
-      }
-    } catch (err) {
-      console.error('Failed to submit baseball score:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="baseball-game-container">
       {/* 1. Top Stadium Scoreboard HUD */}
@@ -1046,59 +1015,12 @@ export default function BaseballGame({ onScoreSubmitted }) {
                 </div>
               </div>
 
-              {/* Strict Rule: Score Registration Form only if score > 100, with placeholder "예: 홍길동" */}
-              {score > 100 ? (
-                <div className="leaderboard-register-box">
-                  <div className="leaderboard-box-title">
-                    <Trophy style={{ width: '15px', height: '15px' }} />
-                    <span>우리학교 명예의 전당 점수 등록</span>
-                  </div>
-
-                  {isSubmitted ? (
-                    <div style={{ color: '#34D399', fontSize: '13px', fontWeight: 800, padding: '8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                      <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                      <span>명예의 전당 등록이 완료되었습니다!</span>
-                    </div>
-                  ) : (
-                    <form className="leaderboard-form" onSubmit={handleSubmitScore}>
-                      <input
-                        type="text"
-                        className="leaderboard-input"
-                        placeholder="예: 홍길동"
-                        value={playerName}
-                        onChange={(e) => setPlayerName(e.target.value)}
-                        maxLength={12}
-                        required
-                        disabled={isSubmitting}
-                      />
-                      <button
-                        type="submit"
-                        className="leaderboard-submit-btn"
-                        disabled={isSubmitting || !playerName.trim()}
-                      >
-                        {isSubmitting ? '등록 중...' : '등록'}
-                      </button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <div className="low-score-notice">
-                  💡 100점을 초과하여 득점하면 우리학교 명예의 전당에 이름을 남길 수 있습니다!
-                </div>
-              )}
-
               {/* Action Buttons */}
               <div className="gameover-btn-row">
                 <button className="retry-action-btn" onClick={handleRestartGame}>
                   <RotateCcw style={{ width: '16px', height: '16px' }} />
                   <span>다시 도전하기</span>
                 </button>
-                {onScoreSubmitted && (
-                  <button className="hall-action-btn" onClick={onScoreSubmitted}>
-                    <Trophy style={{ width: '16px', height: '16px', color: '#FBBF24' }} />
-                    <span>명예의 전당</span>
-                  </button>
-                )}
               </div>
             </div>
           </div>

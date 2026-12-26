@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RoswellLogic } from './roswellLogic';
 import { roswellAudio } from './roswellAudio';
-import { submitScoreToDB } from '../../../utils/leaderboardApi';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, REQUIRED_PARTS, SCENES } from './roswellConstants';
 import RoswellHowToPlayModal from './RoswellHowToPlayModal';
-import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Trophy, Sparkles, Compass, CheckCircle2, Send } from 'lucide-react';
+import { Play, RotateCcw, Volume2, VolumeX, HelpCircle, Trophy, Sparkles, Compass } from 'lucide-react';
 import './roswell.css';
 
-export default function RoswellGame({ onScoreSubmitted }) {
+export default function RoswellGame() {
   const canvasRef = useRef(null);
   const logicRef = useRef(null);
   const reqIdRef = useRef(null);
@@ -27,12 +26,6 @@ export default function RoswellGame({ onScoreSubmitted }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
-
-  // Leaderboard Submission States
-  const [playerName, setPlayerName] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState('');
 
   // Synchronize Game State callback
   const handleLogicEvent = useCallback((state) => {
@@ -99,9 +92,6 @@ export default function RoswellGame({ onScoreSubmitted }) {
       logicRef.current.reset();
     }
     setSelectedItem(null);
-    setIsSubmitted(false);
-    setSubmitError('');
-    setPlayerName('');
     setGameState('PLAYING');
     roswellAudio.startBGM();
   };
@@ -137,36 +127,6 @@ export default function RoswellGame({ onScoreSubmitted }) {
     } else {
       setSelectedItem(item);
       roswellAudio.playClick();
-    }
-  };
-
-  // Score Submit Handler (Strict Our School Portal Rule: Score > 100 & Placeholder '예: 홍길동')
-  const handleSubmitScore = async (e) => {
-    e.preventDefault();
-    if (!playerName.trim() || isSubmitting || isSubmitted) return;
-
-    const finalScore = logicRef.current ? logicRef.current.getFinalScore() : hudState.score;
-    if (finalScore <= 100) return; // 100점 이하 차단
-
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const success = await submitScoreToDB('roswell', playerName.trim(), finalScore);
-      if (success) {
-        setIsSubmitted(true);
-        if (onScoreSubmitted) {
-          setTimeout(() => {
-            onScoreSubmitted();
-          }, 600);
-        }
-      } else {
-        setSubmitError('점수 등록에 실패했습니다. 다시 시도해주세요.');
-      }
-    } catch (err) {
-      setSubmitError('네트워크 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -267,7 +227,7 @@ export default function RoswellGame({ onScoreSubmitted }) {
               🎉 탈출 대성공! (MISSION ACCOMPLISHED)
             </h2>
             <p className="text-xs text-slate-300 mb-4">
-              외계인이 고향 별로 무사히 귀환했습니다! 우리학교 명예의 전당에 이름을 남겨보세요.
+              외계인이 고향 별로 무사히 귀환했습니다!
             </p>
 
             <div className="bg-slate-900/80 border border-emerald-500/40 rounded-2xl p-4 mb-4 w-full max-w-sm">
@@ -276,41 +236,6 @@ export default function RoswellGame({ onScoreSubmitted }) {
                 {finalScoreValue.toLocaleString()}점
               </div>
 
-              {/* Strict Rule: Score > 100 Form */}
-              {finalScoreValue > 100 && (
-                <div style={{ width: '100%' }}>
-                  {!isSubmitted ? (
-                    <form onSubmit={handleSubmitScore} className="roswell-submit-form">
-                      <div className="roswell-input-group">
-                        <input
-                          type="text"
-                          value={playerName}
-                          onChange={(e) => setPlayerName(e.target.value)}
-                          placeholder="예: 홍길동"
-                          maxLength={10}
-                          className="roswell-name-input"
-                          disabled={isSubmitting}
-                          autoFocus
-                        />
-                        <button
-                          type="submit"
-                          disabled={!playerName.trim() || isSubmitting}
-                          className="roswell-submit-btn"
-                        >
-                          <Send className="w-4 h-4" />
-                          <span>{isSubmitting ? '등록 중...' : '등록'}</span>
-                        </button>
-                      </div>
-                      {submitError && <div style={{ color: '#f87171', fontSize: '11px', fontWeight: 'bold', marginTop: '6px' }}>{submitError}</div>}
-                    </form>
-                  ) : (
-                    <div style={{ color: '#86efac', fontSize: '13px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '12px' }}>
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>명예의 전당에 등록되었습니다!</span>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
 
             <button

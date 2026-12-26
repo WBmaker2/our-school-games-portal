@@ -207,7 +207,8 @@
     function getLeaderboard(gameKey) {
       try {
         const stored = localStorage.getItem(`school_leaderboard_${gameKey}`) || localStorage.getItem(`dochon_leaderboard_${gameKey}`);
-        if (stored) return JSON.parse(stored);
+        const list = stored ? JSON.parse(stored) : null;
+        if (Array.isArray(list)) return list.filter(item => item && typeof item === 'object');
       } catch (e) {}
 
       const fallbackMap = {
@@ -237,29 +238,39 @@
       renderScores();
     }
 
+    // 저장된 값은 항상 글자로만 표시합니다 (innerHTML 사용 금지)
+    function createElement(className, text = '') {
+      const el = document.createElement('div');
+      el.className = className;
+      el.textContent = text;
+      return el;
+    }
+
+    function createScoreItem(item, rank) {
+      const row = createElement(rank <= 3 ? `score-item rank-${rank}` : 'score-item');
+      const info = createElement('player-info');
+      info.append(
+        createElement('player-name', String(item.name ?? '')),
+        createElement('player-date', String(item.date || '2026-08-13'))
+      );
+      row.append(
+        createElement('rank-badge', String(rank)),
+        info,
+        createElement('player-score', `${(Number(item.score) || 0).toLocaleString()}점`)
+      );
+      return row;
+    }
+
     function renderScores() {
       const container = document.getElementById('score-container');
       const list = getLeaderboard(currentTab);
 
-      if (!list || list.length === 0) {
-        container.innerHTML = '<div class="empty-msg">아직 등록된 명예의 전당 점수가 없습니다.</div>';
+      if (list.length === 0) {
+        container.replaceChildren(createElement('empty-msg', '아직 등록된 명예의 전당 점수가 없습니다.'));
         return;
       }
 
-      container.innerHTML = list.map((item, index) => {
-        const rank = index + 1;
-        const rankClass = rank <= 3 ? `rank-${rank}` : '';
-        return `
-          <div class="score-item ${rankClass}">
-            <div class="rank-badge">${rank}</div>
-            <div class="player-info">
-              <div class="player-name">${item.name}</div>
-              <div class="player-date">${item.date || '2026-08-13'}</div>
-            </div>
-            <div class="player-score">${Number(item.score).toLocaleString()}점</div>
-          </div>
-        `;
-      }).join('');
+      container.replaceChildren(...list.map((item, index) => createScoreItem(item, index + 1)));
     }
 
     renderScores();

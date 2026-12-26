@@ -1,0 +1,1 @@
+const o="school_personal_best",r=()=>{try{const t=JSON.parse(localStorage.getItem(o));return t&&typeof t=="object"?t:{}}catch{return{}}},n=t=>Number(r()[t])||0,c=(t,e)=>{const s=r();if(!(e<=(Number(s[t])||0)))try{localStorage.setItem(o,JSON.stringify({...s,[t]:e}))}catch(a){console.warn("[PersonalBest] 최고 기록을 저장하지 못했습니다:",a)}};export{n as g,c as s};

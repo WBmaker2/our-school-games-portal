@@ -3,11 +3,25 @@
 
 export const CHANGELOG_DATA = [
   {
+    version: 'v2.0.3',
+    date: '2026-12-26',
+    title: '🏆 명예의 전당 화면 표시 안정성 개선',
+    badge: 'LATEST',
+    badgeColor: 'emerald',
+    items: [
+      {
+        tag: 'LEADERBOARD',
+        tagColor: 'blue',
+        text: '[명예의 전당 표시 개선] 저장된 점수 기록의 형식이 달라도 명예의 전당 화면이 항상 바르게 표시되도록 개선'
+      }
+    ]
+  },
+  {
     version: 'v2.0.2',
     date: '2026-11-08',
     title: '👻 [우리학교 영혼 대결] 10초 전 경기 멈춤 현상 수정 및 게임오버 오디오 오류 해결',
-    badge: 'LATEST',
-    badgeColor: 'emerald',
+    badge: 'UPDATE',
+    badgeColor: 'blue',
     items: [
       {
         tag: 'BUG FIX',
